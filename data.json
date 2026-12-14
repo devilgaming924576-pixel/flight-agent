@@ -1,21 +1,37 @@
 {
-  "updated": "2026-12-14 12:00 UTC",
+  "updated": "2026-12-15 10:00 UTC",
   "routes": [
     {
-      "name": "Lucknow to Delhi",
+      "name": "Lucknow to Delhi on 2026-12-20",
+      "date": "2026-12-20",
       "target": 4500,
-      "price": 5200,
+      "price": 4800,
       "low": 4800,
       "status": "watching",
       "best_source": "Google Flights",
       "history": [
-        {"t": "2026-12-14 10:00", "p": 5600},
-        {"t": "2026-12-14 11:00", "p": 5200},
-        {"t": "2026-12-14 12:00", "p": 4800}
+        {"t":"2026-12-10 10:00","p":6200,"src":"Google Flights"},
+        {"t":"2026-12-11 10:00","p":5800,"src":"Google Flights"},
+        {"t":"2026-12-12 10:00","p":6400,"src":"Google Flights"},
+        {"t":"2026-12-13 10:00","p":5200,"src":"Google Flights"},
+        {"t":"2026-12-14 10:00","p":4800,"src":"Google Flights"}
       ],
-      "sources": [
-        {"label": "Google Flights", "price": 5200, "status": "ok"}
-      ]
+      "sources": [{"label":"Google Flights","price":4800,"status":"ok"}]
+    },
+    {
+      "name": "Lucknow to Delhi on 2026-12-27",
+      "date": "2026-12-27",
+      "target": 4500,
+      "price": 4400,
+      "low": 4400,
+      "status": "cheap",
+      "best_source": "Google Flights",
+      "history": [
+        {"t":"2026-12-13 10:00","p":6000,"src":"Google Flights"},
+        {"t":"2026-12-14 10:00","p":5100,"src":"Google Flights"},
+        {"t":"2026-12-15 10:00","p":4400,"src":"Google Flights"}
+      ],
+      "sources": [{"label":"Google Flights","price":4400,"status":"ok"}]
     }
   ],
   "errors": []
