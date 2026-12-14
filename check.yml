@@ -2,38 +2,45 @@ name: FlightAgent
 
 on:
   schedule:
-    - cron: "17 * * * *"
-  workflow_dispatch:
+    - cron: "17 * * * *"          # every hour at 17:00 UTC
+  workflow_dispatch:               # allow manual trigger
 
 permissions:
-  contents: write
+  contents: write                 # needed for the git push at the end
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # 1️⃣  checkout the repo (full history – needed for git push)
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
+      # 2️⃣  set up Python
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Run FlightAgent
+      # 3️⃣  run the price‑check script (it now sends email / Telegram)
+      - name: Run FlightAgent check
         run: python flight_agent_cloud.py
+        continue-on-error: true          # we never want the whole workflow to fail
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
 
-      - name: Commit data.json
+      # 4️⃣  commit any changes to data.json (the script writes it)
+      - name: Commit data.json (if changed)
         run: |
           git config user.name "FlightAgent"
           git config user.email "flight-agent@users.noreply.github.com"
-          git add data.json 2>/dev/null || true
+          git add data.json
           if git diff --cached --quiet; then
             echo "no data changes"
           else
-            git commit -m "data update"
-            git push
+            git commit -m "data update $(date -u +"%Y-%m-%d %H:%M UTC")"
+            git push origin HEAD:main
           fi
