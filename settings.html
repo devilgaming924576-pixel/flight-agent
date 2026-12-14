@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - FlightAgent</title>
+<style>
+:root{--bg:#0e1116;--card:#171b23;--border:#2a3040;--text:#eef1f8;--muted:#8b93a7;--accent:#4f8cff;--exp:#ff5c5c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 16px 80px}
+h1{font-size:1.4rem;margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:20px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;color:var(--muted);font-size:.85rem;margin:12px 0 6px}
+input{width:100%;background:#0b0e14;border:1px solid var(--border);color:var(--text);padding:11px;border-radius:8px}
+button{background:var(--accent);color:#fff;border:0;padding:11px 18px;border-radius:8px;cursor:pointer;margin-top:16px}
+button.del{background:var(--exp);padding:6px 10px;margin-top:0}
+a{color:#4f8cff}
+.route{border-bottom:1px solid var(--border);padding:12px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⚙️ Settings</h1>
+<p class="sub">Add your Lucknow flights here. After adding, download config.json and upload it to GitHub.</p>
+
+<div class="card">
+  <h3 style="margin-bottom:6px">Add flight</h3>
+  <label>Route name</label>
+  <input id="name" placeholder="Lucknow to Delhi">
+  <label>Cheap price ₹ (target)</label>
+  <input id="target" type="number" placeholder="4500">
+  <label>First price ₹ you saw</label>
+  <input id="baseline" type="number" placeholder="6000">
+  <label>Google Flights URL</label>
+  <input id="url" placeholder="https://www.google.com/travel/flights/search?tfs=...">
+  <button onclick="addRoute()">Add Route</button>
+</div>
+
+<div class="card">
+  <h3>My routes</h3>
+  <div id="list"></div>
+  <button onclick="downloadConfig()">⬇ Download config.json</button>
+  <p class="sub" style="margin-top:14px">Then on GitHub: open config.json → pencil → delete all → paste downloaded file → Commit → Actions → Run workflow.</p>
+</div>
+
+<p><a href="index.html">← Back to Dashboard</a></p>
+</div>
+
+<script>
+var KEY="flight_config_v1";
+var cfg=JSON.parse(localStorage.getItem(KEY)||'{"notify_on_drop_pct":15,"smtp_host":"smtp.gmail.com","smtp_port":587,"routes":[]}');
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(cfg)); render(); }
+function addRoute(){
+  var name=document.getElementById("name").value.trim();
+  var target=parseFloat(document.getElementById("target").value);
+  var baseline=parseFloat(document.getElementById("baseline").value)||null;
+  var url=document.getElementById("url").value.trim();
+  if(!name || !target || !url){ alert("Fill route name, target price and URL"); return; }
+  cfg.routes.push({"route":name,"target":target,"baseline_price":baseline,"sources":[{"name":"google_flights","url":url,"label":"Google Flights"}]});
+  save(); alert("Added! Now download config.json");
+}
+function del(i){ if(confirm("Delete this route?")){ cfg.routes.splice(i,1); save(); } }
+function render(){
+  var box=document.getElementById("list");
+  if(!cfg.routes.length){ box.innerHTML='<p style="color:#8b93a7">No routes. Add above.</p>'; return; }
+  box.innerHTML=cfg.routes.map(function(r,i){
+    return '<div class="route"><span>'+esc(r.route)+' — ₹'+r.target+'</span><button class="del" onclick="del('+i+')">Delete</button></div>';
+  }).join("");
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function downloadConfig(){
+  var blob=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="config.json"; a.click();
+}
+render();
+</script>
+</body>
+</html>
