@@ -3,74 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlightAgent - live fare dashboard</title>
+<title>FlightAgent - Lucknow</title>
 <style>
-  :root{--bg:#0e1116;--card:#171b23;--card2:#1f2430;--border:#2a3040;--text:#eef1f8;--muted:#8b93a7;--accent:#4f8cff;--cheap:#3ddc84;--ok:#ffce3a;--exp:#ff5c5c;}
-  *{box-sizing:border-box;margin:0}
-  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh}
-  .wrap{max-width:1200px;margin:0 auto;padding:26px 16px 80px}
-  header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-  .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#4f8cff,#9b6cff);display:flex;align-items:center;justify-content:center;font-size:24px}
-  h1{font-size:1.4rem}
-  .sub{color:var(--muted);font-size:.9rem;margin-bottom:20px}
-  .updated{font-size:.8rem;color:var(--muted);margin-bottom:16px}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
-  .card h2{font-size:1.05rem;margin-bottom:12px}
-  .none{color:var(--muted);font-size:.85rem}
-  .refresh{font-size:.78rem;color:var(--muted);margin-top:14px}
+:root{--bg:#0e1116;--card:#171b23;--border:#2a3040;--text:#eef1f8;--muted:#8b93a7;--accent:#4f8cff;--cheap:#3ddc84;--ok:#ffce3a;--exp:#ff5c5c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:26px 16px 80px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#4f8cff,#9b6cff);display:flex;align-items:center;justify-content:center;font-size:24px}
+h1{font-size:1.4rem}
+.btn{margin-left:auto;background:var(--accent);color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-size:.9rem}
+.sub{color:var(--muted);font-size:.9rem;margin:10px 0 20px}
+.updated{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:1.05rem;margin-bottom:10px}
+.pill{font-size:.7rem;margin-left:8px}
+canvas{width:100%;height:180px;background:#0b0e14;border:1px solid var(--border);border-radius:10px;margin-top:12px}
+.none{color:var(--muted)}
+.refresh{font-size:.78rem;color:var(--muted);margin-top:14px}
+.row{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.row b{color:var(--text)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><div class="logo">✈️</div><h1>FlightAgent Dashboard</h1></header>
-  <p class="sub">Trusted sites only. Each route checks every source and shows the best price. Alerts fire only when a price goes low.</p>
-  <div class="updated" id="updated"></div>
-  <div id="routes"><div class="card"><span class="none">Loading data…</span></div></div>
-  <div class="card"><h2>Agent errors</h2><div id="errors"><span class="none">No errors recorded.</span></div></div>
-  <p class="refresh">Auto-refreshes every 5 minutes. Data is written by the agent after each hourly check.</p>
+  <header>
+    <div class="logo">✈️</div>
+    <h1>FlightAgent - Lucknow</h1>
+    <a class="btn" href="settings.html">⚙️ Settings</a>
+  </header>
+  <p class="sub">Live flight prices. Green = cheap, book now. Yellow = watching.</p>
+  <div class="updated" id="updated">Loading...</div>
+  <div id="routes"></div>
+  <div class="card">
+    <h2>Agent errors</h2>
+    <div id="errors" class="none">No errors recorded.</div>
+  </div>
+  <p class="refresh">Auto-refresh every 5 minutes. Press Ctrl+F5 if old page shows.</p>
 </div>
+
 <script>
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function load(){
-  return fetch("data.json",{cache:"no-store"}).then(function(r){
-    if(!r.ok) throw new Error("data.json not found ("+r.status+")");
-    return r.json();
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function money(v){return v==null?"—":"₹"+Math.round(Number(v)).toLocaleString("en-IN");}
+
+function drawChart(canvas, history, target){
+  if(!history || history.length < 2){ canvas.style.display="none"; return; }
+  var prices = history.map(function(h){return Number(h.p);});
+  var min = Math.min.apply(null, prices);
+  var max = Math.max.apply(null, prices);
+  if(target != null){ min = Math.min(min, Number(target)); max = Math.max(max, Number(target)); }
+  if(min===max){ min-=100; max+=100; }
+  var pad=20, w=canvas.width, h=canvas.height;
+  var ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,w,h);
+  function X(i){ return pad + i*(w-2*pad)/(prices.length-1); }
+  function Y(v){ return h-pad - (v-min)*(h-2*pad)/(max-min); }
+  if(target != null){
+    ctx.strokeStyle="#ff5c5c"; ctx.setLineDash([6,4]); ctx.beginPath();
+    ctx.moveTo(pad,Y(Number(target))); ctx.lineTo(w-pad,Y(Number(target))); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#ff5c5c"; ctx.font="12px sans-serif"; ctx.fillText("Target "+money(target), pad, Y(Number(target))-6);
+  }
+  ctx.strokeStyle="#4f8cff"; ctx.lineWidth=2; ctx.beginPath();
+  prices.forEach(function(p,i){ if(i===0) ctx.moveTo(X(i),Y(p)); else ctx.lineTo(X(i),Y(p)); });
+  ctx.stroke();
+  prices.forEach(function(p,i){
+    ctx.fillStyle = (target!=null && p<=Number(target)) ? "#3ddc84" : "#4f8cff";
+    ctx.beginPath(); ctx.arc(X(i),Y(p),4,0,Math.PI*2); ctx.fill();
   });
+  ctx.fillStyle="#8b93a7"; ctx.font="12px sans-serif";
+  ctx.fillText(money(Math.round(max)), pad, 16);
+  ctx.fillText(money(Math.round(min)), pad, h-6);
 }
+
 function render(){
-  load().then(function(data){
-    document.getElementById("updated").textContent =
-      data.updated ? "Last agent check: "+data.updated : "No agent checks yet - run the FlightAgent workflow.";
+  fetch("data.json?t="+Date.now(), {cache:"no-store"})
+  .then(function(r){ if(!r.ok) throw new Error("data.json not found"); return r.json(); })
+  .then(function(data){
+    document.getElementById("updated").textContent = data.updated ? "Last check: "+data.updated : "No check yet. Run FlightAgent workflow in GitHub.";
     var box=document.getElementById("routes"); box.innerHTML="";
     if(!(data.routes||[]).length){
-      box.innerHTML='<div class="card"><span class="none">No routes yet - add your Google Flights URL to config.json, then run the workflow.</span></div>';
+      box.innerHTML='<div class="card none">No routes yet. Go to Settings and add Lucknow flight.</div>';
     } else {
-      (data.routes||[]).forEach(function(r){
-        var d=document.createElement("div"); d.className="card";
-        var status=r.status||"new";
+      data.routes.forEach(function(r,idx){
+        var status=r.status||"watching";
         var pill=status==="cheap"?"LOW PRICE":(status==="error"?"CHECK FAILING":"WATCHING");
-        var pillCls=status==="cheap"?"color:#3ddc84":(status==="error"?"color:#ff5c5c":"color:#ffce3a");
-        d.innerHTML='<h2>'+esc(r.name)+' <span style="font-size:.7rem;'+pillCls+'">● '+pill+'</span></h2>'+
-          '<p>Best price: <b>'+(r.price!=null?"$"+Math.round(r.price):"—")+'</b> | Target: '+(r.target!=null?"$"+r.target:"—")+
-          ' | Lowest seen: '+(r.low!=null?"$"+Math.round(r.low):"—")+'</p>'+
-          (r.last_error?'<p style="color:#ff5c5c">⚠️ '+esc(r.last_error)+'</p>':'')+
-          ((r.sources||[]).length?'<p style="font-size:.8rem;color:#8b93a7">'+(r.sources||[]).map(function(s){
-            return s.label+": "+(s.price!=null?"$"+Math.round(s.price):(s.status||""));
-          }).join(" · ")+'</p>':'');
+        var color=status==="cheap"?"#3ddc84":(status==="error"?"#ff5c5c":"#ffce3a");
+        var d=document.createElement("div"); d.className="card";
+        d.innerHTML=
+          '<h2>'+esc(r.name)+'<span class="pill" style="color:'+color+'">● '+pill+'</span></h2>'+
+          '<div class="row"><span>Best price: <b>'+money(r.price)+'</b></span><span>Target: <b>'+money(r.target)+'</b></span><span>Lowest: <b>'+money(r.low)+'</b></span></div>'+
+          (r.last_error?'<p style="color:#ff5c5c;margin-top:8px">⚠️ '+esc(r.last_error)+'</p>':'')+
+          ((r.sources||[]).length?'<p style="margin-top:8px;color:#8b93a7;font-size:.85rem">'+esc((r.sources||[]).map(function(s){return s.label+": "+money(s.price);}).join(" · "))+'</p>':'')+
+          '<canvas width="800" height="180"></canvas>';
         box.appendChild(d);
+        drawChart(d.querySelector("canvas"), r.history||[], r.target);
       });
     }
     var ebox=document.getElementById("errors");
     if((data.errors||[]).length){
-      ebox.innerHTML=(data.errors||[]).slice(-5).map(function(e){
-        return '<p style="font-size:.83rem;color:#8b93a7">⚠️ '+esc(e.detail||"")+" · "+(e.time||"")+'</p>';
-      }).join("");
+      ebox.innerHTML=(data.errors||[]).slice(-5).map(function(e){return '<p>⚠️ '+esc(e.detail||"")+" · "+esc(e.time||"")+'</p>';}).join("");
+      ebox.className="";
     }
-  }).catch(function(e){
-    document.getElementById("routes").innerHTML='<div class="card"><span class="none">Could not load data.json: '+esc(e.message)+' - run the FlightAgent workflow to create it.</span></div>';
+  })
+  .catch(function(e){
+    document.getElementById("updated").textContent="Error: "+e.message;
+    document.getElementById("routes").innerHTML='<div class="card none">data.json not ready yet. Run the workflow once.</div>';
   });
 }
-render(); setInterval(render, 5*60*1000);
+render();
+setInterval(render, 5*60*1000);
 </script>
 </body>
 </html>
