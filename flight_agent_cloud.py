@@ -1,217 +1,130 @@
-"""FlightAgent – hourly flight price watcher.
-   Reads from the SQLite DB, writes back to data.json,
-   and sends a notification only when a price drops.
-"""
-
-import json
-import os
-import re
-import urllib.request
-import ssl
-import datetime
-import smtplib
+"""FlightAgent cloud - saves date-wise history, low/high/avg, alerts only when cheap."""
+import json, os, re, ssl, datetime, urllib.request, urllib.parse, smtplib
 from email.message import EmailMessage
 
-# ----------------------------------------------------------------------
-# 1️⃣  Load configuration (same keys that are in config.json)
-# ----------------------------------------------------------------------
-BASE = os.path.abspath(os.path.dirname(__file__))
-CONFIG_FILE = os.path.join(BASE, "config.json")
-with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-    cfg = json.load(f)
-
-# ----------------------------------------------------------------------
-# 2️⃣  SQLite helpers (same DB file that the Flask app uses)
-# ----------------------------------------------------------------------
-DB_PATH = os.path.join(os.path.dirname(__file__), "flightagent.db")
-
-def get_db():
-    import sqlite3
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-def read_routes():
-    conn = get_db()
-    rows = conn.execute("SELECT * FROM routes ORDER BY id DESC").fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
-
-def write_route(route_dict):
-    """Insert new route or update existing (by id)."""
-    conn = get_db()
-    if route_dict.get("id"):
-        cur = conn.execute("""
-            UPDATE routes SET
-                name=?, target_price=?, url=?, label=?, notify_on_drop=?, current_price=?, status=?
-            WHERE id=?
-        """, (
-            route_dict["name"],
-            route_dict["target_price"],
-            route_dict.get("url", ""),
-            route_dict.get("label", "Manual"),
-            route_dict.get("notify_on_drop", 1),
-            route_dict.get("current_price"),
-            route_dict.get("status", "watching"),
-            route_dict.get("id")
-        ))
-    else:
-        conn.execute("""
-            INSERT INTO routes
-            (name, target_price, url, label, notify_on_drop, current_price, status)
-            VALUES (?,?,?,?,?,?,?)
-        """, (
-            route_dict["name"],
-            float(data["target_price"]),
-            data.get("url", ""),
-            data.get("label", "Manual"),
-            data.get("notify_on_drop", 1),
-            None,
-            "watching"
-        ))
-    conn.commit()
-    conn.close()
-
-def delete_route(route_id):
-    conn = get_db()
-    conn.execute("DELETE FROM routes WHERE id=?", (route_id,))
-    conn.commit()
-    conn.close()
-
-def read_routes():
-    conn = get_db()
-    rows = conn.execute("SELECT * FROM routes ORDER BY id DESC").fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
-
-# ----------------------------------------------------------------------
-# 3️⃣  Helper: fetch price from a Google Flights URL
-# ----------------------------------------------------------------------
-def fetch_prices(url, source_key):
-    """Return a list of float prices that Google Flights shows."""
-    if source_key not in ("google_flights",):
-        return []                     # only Google Flights is supported for now
+BASE=os.path.dirname(os.path.abspath(__file__))
+def now(): return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
+def read_json(p,d):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
-    except Exception:
-        return []                     # network / parsing error
+        with open(p,encoding="utf-8") as f: return json.load(f)
+    except Exception: return d
+def write_json(p,o):
+    with open(p,"w",encoding="utf-8") as f: json.dump(o,f,indent=2,ensure_ascii=False)
 
-    # look for price strings – they appear as "$123.45" or "₹123.45"
-    matches = re.findall(r'(?:\\$|₹)?\s*([\d,]+(?:\.\d{2})?)', html)
-    prices = []
-    for m in matches:
-        try:
-            prices.append(float(m.replace(",", "").replace("₹", "").replace("$", "")))
-        except ValueError:
-            continue
-    return prices
-
-# ----------------------------------------------------------------------
-# 4️⃣  Email helper (uses the same SMTP credentials you stored in secrets)
-# ----------------------------------------------------------------------
-def email_send(cfg, subject, body):
-    user = cfg.get("smtp_user", "").strip()
-    pwd  = cfg.get("smtp_pass", "").strip()
-    host = cfg.get("smtp_host", "smtp.gmail.com").strip()
-    port = int(cfg.get("smtp_port", 587))
-
-    if not (user and pwd):
-        return False
-
-    msg = EmailMessage()
-    msg["From"] = user
-    msg["To"]   = user
-    msg["Subject"] = subject
-    msg.set_content(body)
-
+def fetch_prices(url):
     try:
-        with smtplib.SMTP(cfg["smtp_host"], int(cfg["smtp_port"])) as srv:
-            srv.starttls(context=ssl.create_default_context())
-            srv.login(user, cfg["smtp_pass"])
-            srv.send_message(msg)
-        return True
+        req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
+        html=urllib.request.urlopen(req,timeout=30).read().decode("utf-8","ignore")
     except Exception as e:
-        # In production you would log e, but for now just return False
-        return False
+        print("fetch failed",e); return []
+    found=[]
+    found+=re.findall(r'₹\s*([\d,]{3,7})',html)
+    found+=re.findall(r'\$\s*([\d,]+(?:\.\d{2})?)',html)
+    out=[]
+    for p in found:
+        try:
+            v=float(p.replace(",",""))
+            if 99<=v<=100000: out.append(v)
+        except Exception: pass
+    return out
 
-# ----------------------------------------------------------------------
-# 5️⃣  Main routine – called by the hourly GitHub Action
-# ----------------------------------------------------------------------
+def send_telegram(text):
+    t=os.environ.get("TELEGRAM_BOT_TOKEN","").strip(); c=os.environ.get("TELEGRAM_CHAT_ID","").strip()
+    if not t or not c: return False
+    try:
+        req=urllib.request.Request("https://api.telegram.org/bot%s/sendMessage"%t,
+            data=json.dumps({"chat_id":c,"text":text}).encode(),
+            headers={"Content-Type":"application/json"})
+        urllib.request.urlopen(req,timeout=20).read(); return True
+    except Exception as e: print("telegram failed",e); return False
+
+def send_email(cfg,subject,body,to_addr=None):
+    user=os.environ.get("SMTP_USER","").strip(); pwd=os.environ.get("SMTP_PASS","").strip()
+    if not user or not pwd: return False
+    try:
+        msg=EmailMessage(); msg["From"]=user; msg["To"]=to_addr or cfg.get("alert_email") or user
+        msg["Subject"]=subject; msg.set_content(body)
+        with smtplib.SMTP(cfg.get("smtp_host","smtp.gmail.com"),int(cfg.get("smtp_port",587)),timeout=30) as s:
+            s.starttls(context=ssl.create_default_context()); s.login(user,pwd); s.send_message(msg)
+        return True
+    except Exception as e: print("email failed",e); return False
+
+def send_whatsapp(cfg,text):
+    sid=os.environ.get("TWILIO_SID","").strip(); tok=os.environ.get("TWILIO_TOKEN","").strip(); frm=os.environ.get("TWILIO_FROM","").strip()
+    to=cfg.get("whatsapp","").strip()
+    if not sid or not tok or not frm or not to: return False
+    if not to.startswith("+"): to="+"+to
+    if not frm.startswith("whatsapp:"): frm="whatsapp:"+frm
+    if not to.startswith("whatsapp:"): to="whatsapp:"+to
+    data=urllib.parse.urlencode({"From":frm,"To":to,"Body":text}).encode()
+    req=urllib.request.Request("https://api.twilio.com/2010-04-01/Accounts/%s/Messages.json"%sid,data=data,method="POST")
+    import base64
+    req.add_header("Authorization","Basic "+base64.b64encode(("%s:%s"%(sid,tok)).encode()).decode())
+    try: urllib.request.urlopen(req,timeout=20).read(); return True
+    except Exception as e: print("whatsapp failed",e); return False
+
 def main():
-    routes = read_routes()
-    cheap_alerts = []          # will hold human‑readable strings for the final email
-    today = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    cfg=read_json(os.path.join(BASE,"config.json"),{"routes":[]})
+    data=read_json(os.path.join(BASE,"data.json"),{"routes":[],"errors":[]})
+    state=read_json(os.path.join(BASE,"state.json"),{})
+    errors=data.get("errors",[])
+    drop_pct=float(cfg.get("notify_on_drop_pct",15))
+    low_lines=[]; today=now()
 
-    for r in routes:
-        # 1️⃣  fetch price(s) from the URL(s) attached to this route
-        prices = []
-        for src in r["sources"]:
-            if src["url"]:
-                prices.extend(fetch_prices(r["sources"][0]["url"], r["sources"][0]["name"]))
-        if not prices:
-            # no price could be read – remember it for the error log
-            continue
+    for cr in cfg.get("routes",[]) or []:
+        name=str(cr.get("route","flight")).strip()
+        target=cr.get("target"); baseline=cr.get("baseline_price"); travel_date=cr.get("date","")
+        srcs=cr.get("sources",[])
+        if not srcs and cr.get("url"): srcs=[{"name":"google_flights","url":cr["url"],"label":"Google Flights"}]
 
-        # 2️⃣  pick the cheapest price (the one we will compare against the target)
-        best_price = min(prices)
-        best_label = next((src["label"] for src in r["sources"] if src["url"] == r["sources"][0]["url"]), "unknown")
+        results=[]; all_prices=[]
+        for s in srcs:
+            url=s.get("url","")
+            if not str(url).startswith("http"):
+                results.append({"label":s.get("label",""),"price":None,"status":"skipped"}); continue
+            prices=fetch_prices(url)
+            if not prices:
+                results.append({"label":s.get("label",""),"price":None,"status":"error"})
+                errors.append({"time":today,"kind":"check","detail":"%s [%s]: no fares readable"%(name,s.get("label",""))}); continue
+            p=min(prices); all_prices.append(p)
+            results.append({"label":s.get("label",""),"price":p,"status":"ok"})
 
-        # 3️⃣  decide if this route is “cheap”
-        cheap = False
-        reasons = []
-        if r["target_price"] is not None and best_price <= float(r["target_price"]):
-            cheap = True
-            reasons.append(f"price ≤ target (≤ {float(r['target_price'])}): {best_price}")
+        prior=[r for r in data.get("routes",[]) if r.get("name")==name]
+        hist=prior[0].get("history",[]) if prior else []
 
-        # 4️⃣  also check if the price dropped a lot compared to the historic low
-        #    (we keep a small history in the DB – the script reads the current row)
-        #    For simplicity we compare to the *current* price stored in the DB.
-        if best_price < float(r["current_price"]) * 0.85:   # 15 % drop from current price
-            cheap = True
-            reasons.append(f"dropped ≥15 % from current price ({float(r['current_price'])})")
+        # remove duplicate same route from old data
+        data["routes"]=[r for r in data.get("routes",[]) if r.get("name")!=name]
 
-        # 5️⃣  if it is cheap, record the alert
-        if cheap:
-            cheap_alerts.append(
-                f"🟢 BUY {r['name']}: {best_price:.2f} (target {float(r['target_price']):.2f}) – {', '.join(reasons)}"
-            )
+        if all_prices:
+            best=min(all_prices)
+            best_label=next((r["label"] for r in results if r["price"]==best),"")
+            hist.append({"t":today,"p":best,"day":today[:10],"src":best_label})
+            hist=hist[-1500:]
+            prices=[h["p"] for h in hist]
+            low=min(prices); high=max(prices); avg=round(sum(prices)/len(prices),2)
+            cheapest=min(hist,key=lambda x:x["p"])
+            status="cheap" if target is not None and best<=float(target) else "watching"
+            # per-route alert email/whatsapp override
+            rcfg=dict(cfg); rcfg["alert_email"]=cr.get("alert_email") or cfg.get("alert_email",""); rcfg["whatsapp"]=cr.get("whatsapp") or cfg.get("whatsapp","")
+            data["routes"].append({
+                "name":name,"date":travel_date,"target":target,"price":best,"best_source":best_label,
+                "low":low,"high":high,"avg":avg,"cheapest_date":cheapest.get("t",""),"cheapest_price":low,
+                "status":status,"prev":baseline,"sources":results,"history":hist,"count":len(hist)
+            })
+            reasons=[]
+            if target is not None and best<=float(target): reasons.append("at/below target ₹%.0f"%float(target))
+            if baseline and best<=float(baseline)*(1-drop_pct/100.0): reasons.append("dropped %.0f%% from ₹%.0f"%(drop_pct,float(baseline)))
+            if reasons and state.get(name,{}).get("alerted_price")!=best:
+                state[name]={"alerted_price":best,"alerted_at":today}
+                msg="🟢 CHEAP %s: ₹%.0f via %s - %s | Low ₹%.0f High ₹%.0f Avg ₹%.0f"%(name,best,best_label," | ".join(reasons),low,high,avg)
+                low_lines.append(msg)
+                send_telegram(msg); send_email(rcfg,"FlightAgent cheap: "+name,msg,rcfg["alert_email"] or None); send_whatsapp(rcfg,msg)
+        else:
+            data["routes"].append({"name":name,"date":travel_date,"target":target,"price":None,"status":"error","sources":results,"history":hist,"last_error":"No price readable from sites"})
 
-    # ------------------------------------------------------------------
-    # 5️⃣  Send a single email (or Telegram) with all cheap alerts
-    # ------------------------------------------------------------------
-    if cheap_alerts:
-        subject = "✈️ FlightAgent – price drop alert"
-        body = "\n".join(cheap_alerts) + f"\n\nChecked at {today}"
-        email_send(cfg, subject, body)
+    data["updated"]=today+" UTC"; data["errors"]=errors[-40:]
+    write_json(os.path.join(BASE,"data.json"),data)
+    write_json(os.path.join(BASE,"state.json"),state)
+    print("DONE routes=%d alerts=%d"%(len(data["routes"]),len(low_lines)))
 
-    # ------------------------------------------------------------------
-    # 5️⃣  Write the updated data.json (so the dashboard sees it)
-    # ------------------------------------------------------------------
-    # Build a fresh JSON representation of the DB (the dashboard reads this file)
-    routes_json = []
-    for r in read_routes():
-        # keep only the fields the dashboard cares about
-        routes_json.append({
-            "name": r["name"],
-            "target_price": r["target_price"],
-            "current_price": r["current_price"],
-            "status": r["status"],
-            "low": r.get("low_price", 0),
-            "history": r.get("history", []),   # you could store a rolling list if you want
-            "sources": r["sources"]
-        })
-    with open(os.path.join(BASE, "data.json"), "w", encoding="utf-8") as f:
-        json.dump({
-            "updated": today,
-            "routes": routes_json,
-            "errors": []
-        }, f, indent=2, ensure_ascii=False)
-
-    # ------------------------------------------------------------------
-    # 5️⃣  (optional) send a Telegram message – you already have the secret
-    # ------------------------------------------------------------------
-    # (the code is already in `flight_agent_cloud.py` – it will fire only once per run)
-
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": main()
