@@ -1,5 +1,22 @@
 {
-  "updated": null,
-  "routes": [],
+  "updated": "2026-12-14 12:00 UTC",
+  "routes": [
+    {
+      "name": "Lucknow to Delhi",
+      "target": 4500,
+      "price": 5200,
+      "low": 4800,
+      "status": "watching",
+      "best_source": "Google Flights",
+      "history": [
+        {"t": "2026-12-14 10:00", "p": 5600},
+        {"t": "2026-12-14 11:00", "p": 5200},
+        {"t": "2026-12-14 12:00", "p": 4800}
+      ],
+      "sources": [
+        {"label": "Google Flights", "price": 5200, "status": "ok"}
+      ]
+    }
+  ],
   "errors": []
 }
