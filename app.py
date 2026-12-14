@@ -1,207 +1,194 @@
-"""
-FlightAgent Secure Backend — Flask app.
+import os
+import sqlite3
+from datetime import datetime
+from flask import Flask, render_template, request, redirect, url_for, jsonify, flash
 
-Provides:
-  • /login           — email/password, GitHub OAuth, or Telegram auth
-  • /logout          — clear session
-  • /                — serves the dashboard (index.html) only when logged in
-  • /api/me          — returns the logged‑in user’s name
-  • /api/data        — returns the user’s price history / routes
-  • /api/update      — agent writes data.json into the user’s folder
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-in-production")
 
-The repo can be public because the Flask app sits in front of GitHub Pages.
-Only people who are logged in (via email/password, GitHub, or Telegram) can
-see the dashboard and their own data.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "flightagent.db")
 
-Run on PythonAnywhere, Render.com, or any Python‑capable host.
-"""
 
-import json, os, re, ssl, datetime, urllib.request, urllib.parse
-import smtplib
-from email.message import EmailMessage
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-STATE_NAME = "flight_agent_state.json"
-DATA_FILE = os.path.join(BASE, "data.json")
 
-def now():
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+def init_db():
+    conn = get_db()
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS routes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            target_price REAL NOT NULL,
+            current_price REAL,
+            status TEXT DEFAULT 'watching',
+            url TEXT,
+            label TEXT DEFAULT 'Manual',
+            last_checked TEXT,
+            notify_on_drop INTEGER DEFAULT 1
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        )
+        """
+    )
+    # default telegram / email settings (stored as key/value)
+    conn.execute(
+        "INSERT OR IGNORE INTO settings (key, value) VALUES ('telegram_token', '')"
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO settings (key, value) VALUES ('telegram_chat_id', '')"
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO settings (key, value) VALUES ('smtp_user', '')"
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO settings (key, value) VALUES ('smtp_pass', '')"
+    )
+    conn.commit()
+    conn.close()
 
-def load_cfg():
-    with open(os.path.join(BASE, "config.json"), encoding="utf-8") as f:
-        return json.load(f)
-
-def _load_users():
-    if not os.path.exists(USERS_FILE):
-        return {}
-    try:
-        with open(os.path.join(USERS_DIR, "users.json"), "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
-
-def _save_users(users):
-    with open(os.path.join(USERS_DIR, "users.json"), "w", encoding="utf-8") as f:
-        json.dump(users, f, indent=2)
-
-def _hash_pw(pw):
-    return generate_password_hash(pw, method="pbkdf2:sha256", salt_length=16)
-
-def _load_user_data(username):
-    data_file = os.path.join(USERS_DIR, username, "data.json")
-    if not os.path.exists(data_file):
-        return {"routes": [], "updated": None, "errors": []}
-    try:
-        with open(os.path.join(USERS_DIR, username, "data.json"), "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {"routes": [], "updated": None, "errors": []}
-
-def _save_user_data(username, data):
-    data_file = os.path.join(USERS_DIR, username, "data.json")
-    with open(os.path.join(USERS_DIR, username, "data.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
-
-def _load_users():
-    if not os.path.exists(USERS_FILE):
-        return {}
-    try:
-        with open(os.path.join(USERS_DIR, "users.json"), "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
-
-def _save_users(users):
-    with open(os.path.join(USERS_DIR, "users.json"), "w", encoding="utf-8") as f:
-        json.dump(users, f, indent=2)
-
-def _hash_pw(pw):
-    return generate_password_hash(pw, method="pbkdf2:sha256", salt_length=16)
-
-def _add_default_user_if_missing():
-    users = _load_users()
-    if not users:
-        owner_name = "owner"
-        users[owner_name] = {
-            "password_hash": _hash_pw("ChangeThis123!"),
-            "email": "owner@example.com",
-            "is_owner": True,
-        }
-        _save_users(users)
-
-_add_default_user_if_missing()
-
-@app.route("/login", methods=["GET", "POST"])
-def login():
-    if request.method == "GET":
-        if request.args.get("provider") == "github":
-            return redirect(url_for("github_login"))
-        return render_template("login.html", error=None, github_client_id=GITHUB_CLIENT_ID)
-
-    data = request.form
-    identifier = data.get("identifier", "").strip()
-    password = data.get("password", "").strip()
-    users = _load_users()
-
-    if "@" in identifier:
-        user = None
-        for u, udata in users.items():
-            if udata.get("email") == identifier and check_password_hash(udata["password_hash"], password):
-                user = u
-                break
-        if not user:
-            return render_template("login.html", error="Invalid email or password", github_client_id=GITHUB_CLIENT_ID)
-
-    tg_init_data = request.headers.get("X-Telegram-Initdata")
-    if tg_init_data:
-        tg_user = "telegram_" + secrets.token_hex(2)
-        users = _load_users()
-        users[tg_user] = users.get(tg_user, {"password_hash": "", "email": "", "telegram_id": tg_init_data[:32], "is_owner": False})
-        _save_users(users)
-        session["user"] = tg_user
-        session.permanent = True
-        return jsonify({"ok": True, "user": tg_user})
-
-    data = request.form
-    identifier = data.get("identifier", "").strip()
-    password = data.get("password", "").strip()
-    users = _load_users()
-
-    if "@" in identifier:
-        user = None
-        for u, udata in users.items():
-            if udata.get("email") == identifier and check_password_hash(udata["password_hash"], password):
-                user = u
-                break
-        if not user:
-            return render_template("login.html", error="Invalid email or password", github_client_id=GITHUB_CLIENT_ID)
-
-    session["user"] = user
-    session.permanent = True
-    return jsonify({"ok": True, "user": user})
-
-@app.route("/logout")
-def logout():
-    session.pop("user", None)
-    return jsonify({"ok": True})
-
-@app.route("/api/me")
-def api_me():
-    user = session.get("user")
-    if not user:
-        return jsonify({"logged_in": False})
-    users = _load_users()
-    udata = users.get(user, {})
-    return jsonify({
-        "logged_in": True,
-        "username": user,
-        "email": udata.get("email"),
-        "is_owner": udata.get("is_owner", False),
-        "github_id": udata.get("github_id"),
-    }
-
-@app.route("/api/data")
-def api_data():
-    user = session.get("user")
-    if not user:
-        return jsonify({"error": "not_logged_in"})
-    data = _load_user_data(user)
-    return jsonify(data)
-
-@app.route("/api/update", methods=["POST"])
-def api_update():
-    user = session.get("user")
-    users = _load_users()
-    udata = users.get(user, {})
-    if not udata.get("is_owner") and user != "owner":
-        return jsonify({"error": "not_authorized"}), 403
-    payload = request.get_json()
-    if not payload or "data" not in payload or "username" not in payload:
-        return jsonify({"error": "bad_payload"}), 400
-    target_user = payload["username"]
-    if target_user != user and target_user != "owner":
-        return jsonify({"error": "not_authorized"}), 403
-    _save_user_data(target_user, payload["data"])
-    return jsonify({"ok": True, "saved_to": target_user})
 
 @app.route("/")
 def index():
-    user = session.get("user")
-    if not user:
-        return render_template("login_prompt.html")
-    udata = _load_users().get(user, {})
-    user_data = _load_user_data(user)
+    conn = get_db()
+    routes = conn.execute(
+        "SELECT * FROM routes ORDER BY id DESC"
+    ).fetchall()
+    conn.close()
+    cheap = sum(1 for r in routes if r["status"] == "cheap")
+    watching = sum(1 for r in routes if r["status"] == "watching")
+    errors = sum(1 for r in routes if r["status"] == "error")
     return render_template(
-        "dashboard.html", username=user, user_data=user_data, is_owner=udata.get("is_owner", False)
+        "index.html",
+        routes=routes,
+        cheap=cheap,
+        watching=watching,
+        errors=errors,
     )
 
-@app.route("/favicon.ico")
-def favicon():
-    return send_from_directory(
-        os.path.join(app.root_path, "static"),
-        "favicon.ico",
-        mimetype="image/vnd.microsoft.icon",
+
+@app.route("/settings", methods=["GET", "POST"])
+def settings():
+    conn = get_db()
+    if request.method == "POST":
+        action = request.form.get("action")
+
+        if action == "add":
+            conn.execute(
+                """
+                INSERT INTO routes
+                (name, target_price, url, label, notify_on_drop)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    request.form["name"],
+                    float(request.form["target_price"]),
+                    request.form.get("url", ""),
+                    request.form.get("label", "Manual"),
+                    1 if request.form.get("notify_on_drop") else 0,
+                ),
+            )
+            conn.commit()
+            flash("Route added.")
+
+        elif action == "update":
+            rid = int(request.form["id"])
+            conn.execute(
+                """
+                UPDATE routes
+                SET name=?, target_price=?, url=?, label=?, notify_on_drop=?
+                WHERE id=?
+                """,
+                (
+                    request.form["name"],
+                    float(request.form["target_price"]),
+                    request.form.get("url", ""),
+                    request.form.get("label", "Manual"),
+                    1 if request.form.get("notify_on_drop") else 0,
+                    rid,
+                ),
+            )
+            conn.commit()
+            flash("Route updated.")
+
+        elif action == "delete":
+            rid = int(request.form["id"])
+            conn.execute("DELETE FROM routes WHERE id=?", (rid,))
+            conn.commit()
+            flash("Route deleted.")
+
+        elif action == "save_notify":
+            conn.execute(
+                "UPDATE settings SET value=? WHERE key='telegram_token'",
+                (request.form.get("telegram_token", ""),),
+            )
+            conn.execute(
+                "UPDATE settings SET value=? WHERE key='telegram_chat_id'",
+                (request.form.get("telegram_chat_id", ""),),
+            )
+            conn.execute(
+                "UPDATE settings SET value=? WHERE key='smtp_user'",
+                (request.form.get("smtp_user", ""),),
+            )
+            conn.execute(
+                "UPDATE settings SET value=? WHERE key='smtp_pass'",
+                (request.form.get("smtp_pass", ""),),
+            )
+            conn.commit()
+            flash("Notification settings saved.")
+
+        conn.close()
+        return redirect(url_for("settings"))
+
+    routes = conn.execute("SELECT * FROM routes ORDER BY id DESC").fetchall()
+    settings_rows = conn.execute("SELECT * FROM settings").fetchall()
+    settings_dict = {r["key"]: r["value"] for r in settings_rows}
+    conn.close()
+    return render_template(
+        "settings.html", routes=routes, s=settings_dict
     )
+
+
+@app.route("/api/routes")
+def api_routes():
+    conn = get_db()
+    routes = conn.execute("SELECT * FROM routes ORDER BY id DESC").fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in routes])
+
+
+@app.route("/manual_price/<int:rid>", methods=["POST"])
+def manual_price(rid):
+    """Let a visitor or admin update a price by hand (useful before you wire
+    up a real flight-price scraper)."""
+    price = float(request.form.get("price", 0))
+    conn = get_db()
+    route = conn.execute("SELECT * FROM routes WHERE id=?", (rid,)).fetchone()
+    if not route:
+        conn.close()
+        return jsonify({"error": "not found"}), 404
+
+    target = route["target_price"]
+    status = "cheap" if price <= target else "watching"
+    conn.execute(
+        "UPDATE routes SET current_price=?, status=?, last_checked=? WHERE id=?",
+        (price, status, datetime.utcnow().isoformat(), rid),
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({"status": status})
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    init_db()
+    app.run(debug=True)
