@@ -3,77 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlightAgent - Auto Price</title>
+<title>FlightAgent</title>
 <style>
 :root{--bg:#0e1116;--card:#171b23;--border:#2a3040;--text:#eef1f8;--muted:#8b93a7;--accent:#4f8cff;--cheap:#3ddc84;--warn:#ffce3a;--exp:#ff5c5c}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 80px}
-h1{font-size:1.4rem}.sub{color:var(--muted);font-size:.9rem;margin:8px 0 18px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin-bottom:4px}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:18px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
-label{display:block;color:var(--muted);font-size:.85rem;margin:12px 0 6px}
+label{display:block;color:var(--muted);font-size:.85rem;margin:10px 0 5px}
 input{width:100%;background:#0b0e14;border:1px solid var(--border);color:var(--text);padding:11px;border-radius:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:650px){.row2{grid-template-columns:1fr}}
-button{background:var(--accent);color:#fff;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;margin-top:14px}
-button.green{background:#1a7f4b}button.red{background:var(--exp);padding:6px 10px;margin-top:0}
-canvas{width:100%;height:200px;background:#0b0e14;border:1px solid var(--border);border-radius:10px;margin-top:12px;display:block}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{background:#0b0e14;border:1px solid var(--border);border-radius:10px;padding:10px}
+button{background:var(--accent);color:#fff;border:0;padding:12px 20px;border-radius:8px;cursor:pointer;margin-top:14px;font-size:1rem}
+button.green{background:#1a7f4b}button.red{background:var(--exp);padding:6px 10px}
+canvas{width:100%;height:180px;background:#0b0e14;border:1px solid var(--border);border-radius:10px;margin-top:10px;display:block}
+.stats{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.stat{flex:1;background:#0b0e14;border:1px solid var(--border);border-radius:10px;padding:10px;min-width:120px}
 .stat small{color:var(--muted);display:block;font-size:.75rem}
-.stat b{font-size:1rem}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.85rem}
-th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left}
-th{color:var(--muted)}
+.stat b{font-size:1.1rem;display:block}
 .badge{padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;margin-left:8px}
 .badge.cheap{background:var(--cheap);color:#000}
 .badge.watch{background:var(--warn);color:#000}
 .badge.error{background:var(--exp);color:#fff}
-.badge.none{background:#3a4052;color:#fff}
+.source-tag{color:#4f8cff;font-size:.85rem;margin-left:8px}
 .none{color:var(--muted)}
-.routeItem{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
-.legend{font-size:.8rem;color:var(--muted);margin-top:8px}
+.price-big{font-size:1.6rem;font-weight:700;color:var(--cheap)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>✈️ FlightAgent - Auto</h1>
-<p class="sub">Enter From, To, Travel Date and Target Price. The agent finds the best price automatically — no source URLs needed.</p>
+<h1>✈️ FlightAgent</h1>
+<p class="sub">Add your own route. No defaults — enter From, To, Date and target price yourself.</p>
 
 <div class="card">
 <h2>➕ Add Flight</h2>
 <div class="row2">
-<div><label>From City</label><input id="from" placeholder="Lucknow"></div>
-<div><label>To City</label><input id="to" placeholder="Delhi"></div>
+<div><label>From City</label><input id="from" placeholder="e.g. Lucknow"></div>
+<div><label>To City</label><input id="to" placeholder="e.g. Delhi"></div>
 </div>
 <div class="row2">
 <div><label>Travel Date</label><input id="date" type="date"></div>
-<div><label>Cheap Price ₹ (Target)</label><input id="target" type="number" placeholder="4500"></div>
+<div><label>Target Cheap Price ₹</label><input id="target" type="number" placeholder="e.g. 4500"></div>
 </div>
 <div class="row2">
-<div><label>Your Email for Alert</label><input id="email" placeholder="you@gmail.com"></div>
+<div><label>Alert Email</label><input id="email" placeholder="you@gmail.com"></div>
 <div><label>WhatsApp Number</label><input id="whatsapp" placeholder="919876543210"></div>
 </div>
 <button onclick="addRoute()">Add Flight</button>
 </div>
 
 <div class="card">
-<h2>My Flights</h2>
-<div id="myList"><p class="none">No flight added yet.</p></div>
+<h2>My Routes</h2>
+<div id="myList"><p class="none">No routes added yet.</p></div>
 <button class="green" onclick="downloadConfig()">⬇ Download config.json</button>
-<p class="sub" style="margin-top:12px">Download → GitHub → config.json → pencil → delete all → paste → Commit → Actions → Run workflow.</p>
+<p class="sub" style="margin-top:10px">After download: GitHub → config.json → pencil → paste → Commit → Actions → Run workflow.</p>
 </div>
 
-<div class="updated" id="updated" style="color:#8b93a7;margin-bottom:12px">Loading…</div>
-
+<div id="status" style="color:#8b93a7;margin-bottom:12px">Loading live prices…</div>
 <div id="routes"></div>
 
 <div class="card"><h2>Agent errors</h2><div id="errors" class="none">No errors</div></div>
 </div>
 
 <script>
-var KEY="flight_auto_v1";
+var KEY="flight_simple_v1";
 var store=JSON.parse(localStorage.getItem(KEY)||'{"routes":[],"email":"","whatsapp":""}');
 function save(){localStorage.setItem(KEY,JSON.stringify(store));renderMy();}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
@@ -86,90 +81,78 @@ function addRoute(){
   var target=parseFloat(document.getElementById("target").value);
   store.email=document.getElementById("email").value.trim();
   store.whatsapp=document.getElementById("whatsapp").value.trim();
-  if(!from||!to||!date||!target){alert("Fill From, To, Date and Target Price");return;}
-  var autoUrl="https://www.google.com/travel/flights/search?q=Flights+from+"+encodeURIComponent(from)+"+to+"+encodeURIComponent(to)+"+on+"+date;
+  if(!from||!to||!date||!target){alert("Please fill From, To, Date and Target Price");return;}
+  var url="https://www.google.com/travel/flights/search?q=Flights+from+"+encodeURIComponent(from)+"+to+"+encodeURIComponent(to)+"+on+"+date;
   store.routes.push({
-    route:from+" to "+to+" on "+date,
+    name:from+" to "+to+" on "+date,
     from:from,to:to,date:date,target:target,
-    sources:[{name:"google_flights",url:autoUrl,label:"Google Flights"}],
+    sources:[{name:"google_flights",url:url,label:"Google Flights"}],
     alert_email:store.email,whatsapp:store.whatsapp
   });
-  save();alert("Added! Click Download config.json");
+  save();renderMy();alert("Added! Download config.json and upload to GitHub.");
 }
-function delRoute(i){if(confirm("Delete?")){store.routes.splice(i,1);save();}}
+function delRoute(i){if(confirm("Delete this route?")){store.routes.splice(i,1);save();}}
 function renderMy(){
   document.getElementById("email").value=store.email||"";
   document.getElementById("whatsapp").value=store.whatsapp||"";
   var box=document.getElementById("myList");
-  if(!store.routes.length){box.innerHTML='<p class="none">No flight added.</p>';return;}
-  box.innerHTML=store.routes.map(function(r,i){return '<div class="routeItem"><span>'+esc(r.route)+' — '+money(r.target)+'</span><button class="red" onclick="delRoute('+i+')">Delete</button></div>';}).join("");
+  if(!store.routes.length){box.innerHTML='<p class="none">No routes added yet.</p>';return;}
+  box.innerHTML=store.routes.map(function(r,i){return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><span>'+esc(r.name)+' — '+money(r.target)+'</span><button class="red" onclick="delRoute('+i+')">Delete</button></div>';}).join("");
 }
 function downloadConfig(){
   var cfg={notify_on_drop_pct:15,smtp_host:"smtp.gmail.com",smtp_port:587,routes:store.routes};
   var blob=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="config.json";a.click();
 }
-function statsOf(r){
-  var h=(r.history||[]).filter(function(x){return x.p!=null;});
-  var prices=h.map(function(x){return Number(x.p);});
-  if(!prices.length) return {low:null,high:null,avg:null,cheapestDate:"—",count:0};
-  var low=Math.min.apply(null,prices),high=Math.max.apply(null,prices),avg=prices.reduce(function(a,b){return a+b;},0)/prices.length;
-  var cheapest=h[0]; h.forEach(function(x){if(Number(x.p)===low) cheapest=x;});
-  return {low:low,high:high,avg:avg,cheapestDate:cheapest.t||"—",count:prices.length};
-}
 function drawChart(canvas,history,target){
   if(!canvas)return;
-  var w=canvas.width=canvas.clientWidth*2||900,h=canvas.height=400,ctx=canvas.getContext("2d");ctx.clearRect(0,0,w,h);
-  if(!history||!history.length){ctx.fillStyle="#8b93a7";ctx.font="28px sans-serif";ctx.fillText("No price history yet",60,80);return;}
+  var w=canvas.width=canvas.clientWidth*2||800,h=canvas.height=360,ctx=canvas.getContext("2d");ctx.clearRect(0,0,w,h);
+  if(!history||!history.length){ctx.fillStyle="#8b93a7";ctx.font="26px sans-serif";ctx.fillText("No price history yet",60,70);return;}
   var prices=history.map(function(x){return Number(x.p);});
-  var min=Math.min.apply(null,prices),max=Math.max.apply(null,prices);
-  if(target!=null){min=Math.min(min,Number(target));max=Math.max(max,Number(target));}
-  if(min===max){min-=500;max+=500;}
-  var pad=70;
+  var mn=Math.min.apply(null,prices),mx=Math.max.apply(null,prices);
+  if(target!=null){mn=Math.min(mn,Number(target));mx=Math.max(mx,Number(target));}
+  if(mn===mx){mn-=300;mx+=300;}
+  var pad=60;
   function X(i){return history.length===1?w/2:pad+i*(w-2*pad)/(history.length-1);}
-  function Y(v){return h-pad-(v-min)*(h-2*pad)/(max-min);}
-  if(target!=null){ctx.strokeStyle="#ff5c5c";ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,Y(target));ctx.lineTo(w-pad,Y(target));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#ff5c5c";ctx.font="20px sans-serif";ctx.fillText("Target "+money(target),pad+10,Y(target)-8);}
+  function Y(v){return h-pad-(v-mn)*(h-2*pad)/(mx-mn);}
+  if(target!=null){ctx.strokeStyle="#ff5c5c";ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(pad,Y(target));ctx.lineTo(w-pad,Y(target));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#ff5c5c";ctx.font="18px sans-serif";ctx.fillText("Target "+money(target),pad+8,Y(target)-8);}
   ctx.strokeStyle="#4f8cff";ctx.lineWidth=3;ctx.beginPath();
   prices.forEach(function(p,i){i?ctx.lineTo(X(i),Y(p)):ctx.moveTo(X(i),Y(p));});ctx.stroke();
   prices.forEach(function(p,i){ctx.fillStyle=(target!=null&&p<=target)?"#3ddc84":"#4f8cff";ctx.beginPath();ctx.arc(X(i),Y(p),7,0,Math.PI*2);ctx.fill();});
-  ctx.fillStyle="#8b93a7";ctx.font="20px sans-serif";ctx.fillText(money(Math.round(max)),10,32);ctx.fillText(money(Math.round(min)),10,h-24);
+  ctx.fillStyle="#8b93a7";ctx.font="18px sans-serif";ctx.fillText(money(Math.round(mx)),10,30);ctx.fillText(money(Math.round(mn)),10,h-24);
 }
 function renderData(){
   fetch("data.json?t="+Date.now(),{cache:"no-store"})
   .then(function(r){if(!r.ok)throw new Error("data.json not ready");return r.json();})
   .then(function(data){
-    document.getElementById("updated").textContent=data.updated?"Last check: "+data.updated:"Run the workflow once.";
-    var routes=(data.routes||[]).slice().sort(function(a,b){return (a.price||999999999)-(b.price||999999999);});
+    document.getElementById("status").textContent=data.updated?"Last updated: "+data.updated:"Run the FlightAgent workflow once.";
+    var routes=(data.routes||[]).slice();
     var box=document.getElementById("routes");box.innerHTML="";
-    if(!routes.length){box.innerHTML='<div class="card none">No price yet. Add flight above, download config, upload, run workflow.</div>';return;}
-    // Summary table
-    var html='<table><tr><th>Flight / Date</th><th>Current</th><th>Lowest</th><th>Highest</th><th>Average</th><th>Cheapest On</th><th>State</th></tr>';
-    routes.forEach(function(r,idx){
-      var s=statsOf(r);
-      var cheap=r.status==="cheap";
-      var badge=cheap?'<span class="badge cheap">CHEAP</span>':(r.status==="error"?'<span class="badge error">ERROR</span>':'<span class="badge watch">WATCHING</span>');
-      html+='<tr><td>'+esc(r.name)+(idx===0?'<span class="badge cheap">CHEAPEST DATE</span>':'')+'</td><td>'+money(r.price)+'</td><td style="color:#3ddc84">'+money(s.low)+'</td><td style="color:#ff5c5c">'+money(s.high)+'</td><td style="color:#ffce3a">'+money(s.avg)+'</td><td>'+esc(s.cheapestDate)+'</td><td>'+badge+'</td></tr>';
-    });
-    html+='</table>';
-    box.innerHTML=html;
-
-    // Charts per route (simple list below summary)
-    var chartBox=document.createElement("div");
+    if(!routes.length){box.innerHTML='<div class="card none">No price data yet. Add a route, upload config.json, run workflow.</div>';return;}
     routes.forEach(function(r){
-      var s=statsOf(r);
       var card=document.createElement("div");card.className="card";
-      card.innerHTML='<h2>'+esc(r.name)+' <span class="badge '+(r.status==="cheap"?'cheap':r.status==="error"?'error':'watch')+'">'+(r.status==="cheap"?'CHEAP':r.status==="error"?'ERROR':'WATCHING')+'</span></h2>'
-      +'<p>Current: <b>'+money(r.price)+'</b> | Target: '+money(r.target)+' | Source: '+esc(r.best_source||"—")+'</p>'
-      +'<canvas width="900" height="400"></canvas>';
+      var cheap=r.status==="cheap";
+      var badge=cheap?'<span class="badge cheap">CHEAP — BUY</span>':(r.status==="error"?'<span class="badge error">ERROR</span>':'<span class="badge watch">WATCHING</span>');
+      var bestSource = (r.best_source||"Google Flights");
+      var price = r.price!=null ? money(r.price) : "—";
+      card.innerHTML=
+        '<h2>'+esc(r.name)+' '+badge+' <span class="source-tag">Best Source: '+esc(bestSource)+'</span></h2>'+
+        '<div class="stats">'+
+        '<div class="stat"><small>Current Price</small><b class="price-big">'+price+'</b></div>'+
+        '<div class="stat"><small>Target Price</small><b>'+money(r.target)+'</b></div>'+
+        '<div class="stat"><small>Lowest Seen</small><b style="color:#3ddc84">'+money(r.low)+'</b></div>'+
+        '<div class="stat"><small>Highest Seen</small><b style="color:#ff5c5c">'+money(r.high)+'</b></div>'+
+        '<div class="stat"><small>Average</small><b style="color:#ffce3a">'+money(r.avg)+'</b></div>'+
+        '</div>'+
+        (r.last_error?'<p style="color:#ff5c5c;margin-top:10px">⚠️ '+esc(r.last_error)+'</p>':'')+
+        '<canvas width="800" height="360"></canvas>';
       box.appendChild(card);
-      var canvas=card.querySelector("canvas");
-      setTimeout(function(){drawChart(canvas,r.history||[],r.target);},50);
+      setTimeout(function(){drawChart(card.querySelector("canvas"),r.history||[],r.target);},50);
     });
-
     if((data.errors||[]).length){
-      document.getElementById("errors").innerHTML=data.errors.slice(-6).map(function(e){return '<p>⚠️ '+esc(e.detail)+' · '+esc(e.time)+'</p>';}).join("");
+      document.getElementById("errors").innerHTML=data.errors.slice(-5).map(function(e){return '<p>⚠️ '+esc(e.detail)+' · '+esc(e.time)+'</p>';}).join("");
     }
-  }).catch(function(e){document.getElementById("updated").textContent="Error: "+e.message;box.innerHTML='<div class="card none">data.json not ready yet. Run the FlightAgent workflow.</div>';});
+  }).catch(function(e){document.getElementById("status").textContent="Error: "+e.message;box.innerHTML='<div class="card none">data.json not ready yet. Run the workflow.</div>';});
 }
 renderMy();renderData();setInterval(renderData,300000);
 </script>
