@@ -1,15 +1,22 @@
-1  {
-2    "notify_on_drop_pct": 15,
-3    "smtp_host": "smtp.gmail.com",
-4    "smtp_port": 587,
-5    "routes": [
-6      {
-7        "route": "SFO to LAX",
-8        "target": 180,
-9        "baseline_price": 250,
-10       "sources": [
-11         { "name": "google_flights", "url": "PASTE_GOOGLE_FLIGHTS_URL_HERE", "label": "Google Flights" }
-12       ]
-13     }
-14   ]
-15 }
+{
+  "notify_on_drop_pct": 15,
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 587,
+  "alert_email": "",
+  "whatsapp": "",
+  "routes": [
+    {
+      "route": "Lucknow to Delhi on 2026-12-20",
+      "date": "2026-12-20",
+      "target": 4500,
+      "baseline_price": 6000,
+      "sources": [
+        {
+          "name": "google_flights",
+          "url": "https://www.google.com/travel/flights/search?q=Flights+from+Lucknow+to+Delhi+on+2026-12-20",
+          "label": "Google Flights"
+        }
+      ]
+    }
+  ]
+}
