@@ -1,24 +1,39 @@
-Python 3.15.0 (tags/v3.15.0:d220409, Oct  9 2026, 11:55:56) [MSC v.1951 64 bit (AMD64)] on win32
-Enter "help" below or click "Help" above for more information.
->>> name: FlightAgent
-... 
-... on:
-...   schedule:
-...     - cron: "17 * * * *"
-...   workflow_dispatch:
-... 
-... jobs:
-...   check:
-...     runs-on: ubuntu-latest
-...     steps:
-...       - uses: actions/checkout@v4
-...       - uses: actions/setup-python@v5
-...         with:
-...           python-version: "3.11"
-...       - name: Run FlightAgent check
-...         run: python flight_agent_cloud.py
-...         env:
-...           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-...           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-...           SMTP_USER: ${{ secrets.SMTP_USER }}
-...           SMTP_PASS: ${{ secrets.SMTP_PASS }}
+name: FlightAgent
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run FlightAgent
+        run: python flight_agent_cloud.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+
+      - name: Commit data.json
+        run: |
+          git config user.name "FlightAgent"
+          git config user.email "flight-agent@users.noreply.github.com"
+          git add data.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no data changes"
+          else
+            git commit -m "data update"
+            git push
+          fi
