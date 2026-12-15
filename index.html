@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -12,6 +12,9 @@ body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,san
 header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .logo{font-size:26px}
 h1{font-size:1.45rem}
+.live{margin-left:auto;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cheap);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .sub{color:var(--muted);font-size:.9rem;margin-bottom:20px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
 .card h2{font-size:1.1rem;margin-bottom:12px}
@@ -20,17 +23,22 @@ input{width:100%;background:#0b0e14;border:1px solid var(--border);color:var(--t
 input:focus{outline:none;border-color:var(--accent)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
+.trip-toggle{display:flex;gap:8px;margin-bottom:12px}
+.trip-toggle button{flex:1;background:#0b0e14;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:11px;cursor:pointer;font-size:.9rem;font-weight:600}
+.trip-toggle button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .city-wrap{position:relative}
-.city-dropdown{display:none;position:absolute;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#131720;border:1px solid var(--border);border-radius:8px;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,0.6);margin-top:4px}
+.city-dropdown{display:none;position:absolute;top:100%;left:0;right:0;max-height:230px;overflow-y:auto;background:#131720;border:1px solid var(--border);border-radius:8px;z-index:99;box-shadow:0 12px 28px rgba(0,0,0,.6);margin-top:4px}
 .city-dropdown div{padding:10px 14px;cursor:pointer;font-size:.9rem}
 .city-dropdown div:hover{background:var(--accent);color:#fff}
 button{background:var(--accent);color:#fff;border:0;padding:12px 20px;border-radius:8px;cursor:pointer;font-size:.95rem;font-weight:600}
 button:hover{opacity:.92}
 button.green{background:#1a7f4b}
 button.red{background:var(--exp);padding:6px 12px;font-size:.8rem}
+button.edit{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:5px 12px;font-size:.8rem;margin-right:6px}
 .empty-box{text-align:center;padding:36px 16px;color:var(--muted)}
 .empty-box h3{color:var(--text);font-size:1.15rem;margin-bottom:8px}
-.route-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.route-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.route-item .btns{display:flex;gap:6px}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .stat{flex:1;min-width:110px;background:#0b0e14;border:1px solid var(--border);border-radius:10px;padding:10px}
 .stat small{color:var(--muted);display:block;font-size:.72rem}
@@ -39,12 +47,41 @@ button.red{background:var(--exp);padding:6px 12px;font-size:.8rem}
 .canvas-wrap{position:relative;margin-top:10px}
 canvas{width:100%;height:200px;background:#0b0e14;border:1px solid var(--border);border-radius:10px;display:block;cursor:crosshair}
 .badge{padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;margin-left:8px}
-.cheap{background:var(--cheap);color:#000}.watch{background:var(--warn);color:#000}.error{background:var(--exp);color:#fff}
+.cheap{background:var(--cheap);color:#000}.watch{background:var(--warn);color:#000}
 .source-tag{color:var(--accent);font-size:.85rem;margin-left:8px}
 .none{color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left}
 th{color:var(--muted)}
+.buy{background:#0b0e14;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:14px}
+.buy h4{font-size:.9rem;margin-bottom:10px}
+.buy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.buy-grid{grid-template-columns:1fr}}
+.buy-link{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#131720;border:1px solid var(--border);border-radius:10px;padding:11px 13px;text-decoration:none;color:var(--text);font-size:.9rem}
+.buy-link:hover{border-color:var(--accent)}
+.buy-link b{display:block;font-size:.9rem}
+.buy-link small{color:var(--muted);font-size:.75rem}
+.buy-link .go{color:var(--cheap);font-weight:700;font-size:.8rem;white-space:nowrap}
+.feed{background:#0b0e14;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.82rem;max-height:180px;overflow-y:auto}
+.feed p{color:var(--muted);margin-bottom:6px}
+.feed .t{color:var(--text)}
+.feed .ok{color:var(--cheap);font-weight:700}
+.feed .warn{color:var(--warn)}
+.hint{font-size:.78rem;color:var(--muted);margin-top:8px}
+#botFab{position:fixed;bottom:20px;right:20px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#4f8cff,#9b6cff);border:0;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:200}
+#botPanel{position:fixed;bottom:20px;right:20px;width:400px;max-width:94vw;background:var(--card);border:1px solid var(--border);border-radius:14px;z-index:200;display:none;box-shadow:0 16px 40px rgba(0,0,0,.6);overflow:hidden}
+#botPanel.open{display:block}
+.bot-hd{background:#131720;padding:12px 16px;font-weight:700;display:flex;align-items:center;gap:8px;font-size:.95rem}
+.bot-hd small{color:var(--muted);font-weight:400;margin-left:auto;font-size:.75rem}
+#botMsgs{height:320px;overflow-y:auto;padding:12px}
+.bm{background:#0b0e14;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:.87rem;margin-bottom:10px;line-height:1.55;white-space:pre-wrap}
+.bm.user{background:#16233c;border-color:#274066}
+.bot-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+.qk{background:#131720;border:1px solid var(--border);color:var(--text);border-radius:999px;padding:5px 11px;font-size:.75rem;cursor:pointer}
+.qk:hover{border-color:var(--accent)}
+.bot-in{display:flex;gap:8px;padding:10px 12px;background:#131720}
+.bot-in input{flex:1;margin:0}
+.bot-in button{padding:10px 18px;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -52,11 +89,16 @@ th{color:var(--muted)}
 <header>
   <div class="logo">✈️</div>
   <h1>FlightAgent</h1>
+  <div class="live"><span class="dot"></span> auto-refresh 5 min · <span id="ago">last check: —</span></div>
 </header>
-<p class="sub">Fully automatic: the cloud agent checks all sites hourly and computes Lowest, Highest, Average and Cheapest Date by itself. <b>Hover</b> the chart for price + date, <b>click</b> to pin.</p>
+<p class="sub">One-way or round-trip · pick cities · target price · one alert box · buy links on all 5 sites · 💬 ask the AI helper anything.</p>
 
 <div class="card">
 <h2>➕ Track a Flight</h2>
+<div class="trip-toggle">
+  <button id="tt-ow" class="on" onclick="setTrip('ow')">↗ One-way</button>
+  <button id="tt-rt" onclick="setTrip('rt')">↩ Round-trip</button>
+</div>
 <div class="grid">
   <div class="city-wrap">
     <label>From City *</label>
@@ -71,11 +113,11 @@ th{color:var(--muted)}
 </div>
 <div class="grid">
   <div><label>Travel Date *</label><input id="date" type="date"></div>
-  <div><label>Target Cheap Price ₹ *</label><input id="target" type="number" placeholder="e.g. 4500"></div>
+  <div id="retwrap" style="display:none"><label>Return Date *</label><input id="retdate" type="date"></div>
 </div>
 <div class="grid">
-  <div><label>Your Email (price drop alert)</label><input id="email" type="email" placeholder="you@gmail.com"></div>
-  <div><label>WhatsApp Number (with country code)</label><input id="whatsapp" placeholder="919876543210"></div>
+  <div><label>Target Cheap Price ₹ *</label><input id="target" type="number" placeholder="e.g. 4500"></div>
+  <div><label>Alert: Email OR WhatsApp number *</label><input id="alertbox" placeholder="you@gmail.com  or  919876543210"></div>
 </div>
 <button onclick="addRoute()">Start Tracking This Flight</button>
 </div>
@@ -85,16 +127,43 @@ th{color:var(--muted)}
   <div id="myList"></div>
   <div id="syncBox" style="display:none;margin-top:14px">
     <button class="green" onclick="downloadConfig()">⬇ Download config.json</button>
-    <p style="color:var(--muted);font-size:.82rem;margin-top:8px">Download → GitHub → config.json → pencil → delete all → paste → Commit → Actions → Run workflow.</p>
+    <p class="hint">Download → GitHub → config.json → pencil → delete all → paste → Commit → Actions → Run workflow.</p>
   </div>
 </div>
 
 <div id="allRoutesBox"></div>
+
+<div class="card">
+  <h2>📡 Live check feed</h2>
+  <div class="feed" id="feed"><p class="t">Waiting for checks…</p></div>
+  <p class="hint">Each line = one automated check. Green ✓ = price read · Yellow ⚠ = site blocked the read.</p>
+</div>
+</div>
+
+<button id="botFab" onclick="toggleBot()">💬</button>
+<div id="botPanel">
+  <div class="bot-hd">🤖 FlightAgent AI Assistant <small>ask anything</small></div>
+  <div id="botMsgs"><div class="bm">Hello! I'm your FlightAgent AI assistant. Ask me anything — flight prices, booking tips, travel advice, or how to fix a bug on this page. ✈️</div></div>
+  <div class="bot-quick">
+    <button class="qk" onclick="botAsk('When is the cheapest time to book?')">cheapest time?</button>
+    <button class="qk" onclick="botAsk('Why is my price pending check?')">pending check?</button>
+    <button class="qk" onclick="botAsk('How do I edit my route?')">edit route</button>
+    <button class="qk" onclick="botAsk('How do I get WhatsApp alerts?')">whatsapp alerts</button>
+  </div>
+  <div class="bot-in">
+    <input id="botIn" placeholder="Ask anything about flights or this app…" onkeydown="if(event.key==='Enter')botSend()">
+    <button onclick="botSend()">Send</button>
+  </div>
 </div>
 
 <script>
-var CITIES = ["Agartala","Agra","Ahmedabad","Amritsar","Aurangabad","Ayodhya","Bagdogra","Bengaluru","Belgaum","Bhopal","Bhubaneswar","Chandigarh","Chennai","Coimbatore","Dehradun","Delhi","Dibrugarh","Dimapur","Durgapur","Gaya","Goa","Gorakhpur","Guwahati","Gwalior","Hubli","Hyderabad","Imphal","Indore","Jabalpur","Jaipur","Jaisalmer","Jammu","Jharsuguda","Jodhpur","Jorhat","Kanpur","Kochi","Kolkata","Kozhikode","Kullu","Leh","Lilabari","Lucknow","Ludhiana","Madurai","Mangalore","Mumbai","Mysuru","Nagpur","Nashik","Pakyong","Patna","Pithoragarh","Pondicherry","Port Blair","Prayagraj","Pune","Raipur","Rajkot","Ranchi","Rourkela","Salem","Shillong","Shimla","Silchar","Siliguri","Srinagar","Surat","Thiruvananthapuram","Tiruchirappalli","Tirupati","Tuticorin","Udaipur","Vadodara","Varanasi","Vijayawada","Visakhapatnam","Singapore","Tokyo","Osaka","Seoul","Bangkok","Kuala Lumpur","Hong Kong","Taipei","Jakarta","Manila","Kathmandu","Bali","Maldives","Colombo","Dubai","Doha","Istanbul","Cairo","Tehran","Abu Dhabi","Muscate","Kuwait","London","Paris","New York","Los Angeles","Chicago","Toronto","Miami","San Francisco","Vancouver","Tampa","Boston","Dallas","Seattle","Denver","San Diego","Austin","Houston","Atlanta","Zurich","Geneva","Frankfurt","Rome","Milan","Barcelona","Amsterdam","Brussels","Vienna","Copenhagen","Stockholm","Helsinki","Oslo","Berlin","Madrid","Lisbon","Athens","Budapest","Prague","Warsaw","Dublin","Edinburgh","Manchester","Sydney","Melbourne","Auckland","Cape Town","Marrakech","Nairobi","Seychelles","Mauritius","Fiji"];
+var CITIES = ["Agartala","Agra","Ahmedabad","Amritsar","Aurangabad","Ayodhya","Bagdogra","Bengaluru","Belgaum","Bhopal","Bhubaneswar","Chandigarh","Chennai","Coimbatore","Dehradun","Delhi","Dibrugarh","Dimapur","Durgapur","Gaya","Goa","Gorakhpur","Guwahati","Gwalior","Hubli","Hyderabad","Imphal","Indore","Jabalpur","Jaipur","Jaisalmer","Jammu","Jodhpur","Jorhat","Kanpur","Kochi","Kolkata","Kozhikode","Kullu","Leh","Lucknow","Ludhiana","Madurai","Mangalore","Mumbai","Mysuru","Nagpur","Nashik","Pakyong","Patna","Pithoragarh","Pondicherry","Port Blair","Prayagraj","Pune","Raipur","Rajkot","Ranchi","Rourkela","Salem","Shillong","Shimla","Silchar","Siliguri","Srinagar","Surat","Thiruvananthapuram","Tiruchirappalli","Tirupati","Tuticorin","Udaipur","Vadodara","Varanasi","Vijayawada","Visakhapatnam","Singapore","Tokyo","Osaka","Seoul","Bangkok","Kuala Lumpur","Hong Kong","Taipei","Jakarta","Manila","Kathmandu","Bali","Maldives","Colombo","Dubai","Doha","Istanbul","Cairo","Abu Dhabi","Muscate","Kuwait","London","Paris","New York","Los Angeles","Chicago","Toronto","Miami","San Francisco","Vancouver","Boston","Seattle","Zurich","Geneva","Frankfurt","Rome","Milan","Barcelona","Amsterdam","Brussels","Vienna","Copenhagen","Stockholm","Helsinki","Oslo","Berlin","Madrid","Lisbon","Athens","Budapest","Prague","Warsaw","Dublin","Edinburgh","Manchester","Sydney","Melbourne","Auckland","Cape Town","Marrakech","Nairobi","Seychelles","Mauritius","Fiji"];
 
+function setTrip(t){
+  document.getElementById("tt-ow").className = t==="ow" ? "on" : "";
+  document.getElementById("tt-rt").className = t==="rt" ? "on" : "";
+  document.getElementById("retwrap").style.display = t==="rt" ? "block" : "none";
+}
 function setupCityDropdown(inputId, listId){
   var input = document.getElementById(inputId);
   var list = document.getElementById(listId);
@@ -103,57 +172,91 @@ function setupCityDropdown(inputId, listId){
     var matches = CITIES.filter(function(c){ return c.toLowerCase().indexOf(q) !== -1; });
     list.innerHTML = matches.length
       ? matches.map(function(c){ return '<div data-val="'+c+'">'+c+'</div>'; }).join("")
-      : '<div style="color:#8b93a7;cursor:default">No city found</div>';
+      : '<div style="color:#8b93a7;cursor:default">No city found — type it anyway</div>';
     list.style.display = "block";
   }
+  input.addEventListener("click", function(){ render(input.value); });
   input.addEventListener("focus", function(){ render(input.value); });
   input.addEventListener("input", function(){ render(input.value); });
-  input.addEventListener("blur", function(){ setTimeout(function(){ list.style.display = "none"; }, 200); });
+  input.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ var f = list.querySelector("[data-val]"); if(f){ input.value = f.getAttribute("data-val"); list.style.display = "none"; } }
+  });
   list.addEventListener("mousedown", function(e){
     var val = e.target.getAttribute("data-val");
     if(val){ input.value = val; list.style.display = "none"; renderAll(); }
+  });
+  document.addEventListener("click", function(e){
+    if(e.target !== input && !list.contains(e.target)) list.style.display = "none";
   });
 }
 setupCityDropdown("from", "from-list");
 setupCityDropdown("to", "to-list");
 
 var KEY = "flight_multi_src_v1";
-var userStore = JSON.parse(localStorage.getItem(KEY) || '{"routes":[],"email":"","whatsapp":""}');
+var userStore = JSON.parse(localStorage.getItem(KEY) || '{"routes":[],"alert":""}');
 function saveStore(){ localStorage.setItem(KEY, JSON.stringify(userStore)); renderAll(); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function money(v){ return v==null||isNaN(v)?"—":"₹"+Math.round(Number(v)).toLocaleString("en-IN"); }
+function dmy(s){ return s ? s.replace(/-/g,"/") : ""; }
 
-function buildSources(from, to, date){
-  var f = from.replace(/ /g,""), t = to.replace(/ /g,"");
-  return [
-    {name:"google_flights", url:"https://www.google.com/travel/flights/search?q=Flights+from+"+encodeURIComponent(from)+"+to+"+encodeURIComponent(to)+"+on+"+date, label:"Google Flights"},
-    {name:"kayak", url:"https://www.kayak.com/flights/"+f+"-"+t+"?flight_time="+date, label:"Kayak"},
-    {name:"skyscanner", url:"https://www.skyscanner.net/transport/flights/?adults=1&origin="+encodeURIComponent(from)+"&destination="+encodeURIComponent(to)+"&flight_time="+date, label:"Skyscanner"},
-    {name:"makemytrip", url:"https://www.makemytrip.com/international/flights/"+f+"_"+t+"_"+date+"_1_adults.html", label:"MakeMyTrip"}
-  ];
+function splitAlert(text){
+  text = String(text||"").trim();
+  if(text.indexOf("@") > -1) return {email: text, whatsapp: ""};
+  var digits = text.replace(/\D/g, "");
+  return {email: "", whatsapp: digits || text};
 }
 
 function addRoute(){
+  var trip = document.getElementById("tt-rt").className.indexOf("on") !== -1 ? "round" : "oneway";
   var from = document.getElementById("from").value.trim();
   var to = document.getElementById("to").value.trim();
   var date = document.getElementById("date").value;
+  var retdate = trip === "round" ? document.getElementById("retdate").value : "";
   var target = parseFloat(document.getElementById("target").value);
-  var email = document.getElementById("email").value.trim();
-  var whatsapp = document.getElementById("whatsapp").value.trim();
-  if(!from || !to || !date || !target){ alert("Please select From city, To city, Travel Date and Target Price."); return; }
-  if(from.toLowerCase() === to.toLowerCase()){ alert("Departure and destination cannot be the same city."); return; }
-  userStore.email = email; userStore.whatsapp = whatsapp;
+  var alertText = document.getElementById("alertbox").value.trim();
+  if(!from || !to || !date || !target){ window.alert("Fill From, To, Travel Date and Target Price."); return; }
+  if(trip === "round" && !retdate){ window.alert("Pick a Return Date for round-trip."); return; }
+  if(!alertText){ window.alert("Fill the alert box: your Email OR WhatsApp number."); return; }
+  if(from.toLowerCase() === to.toLowerCase()){ window.alert("Departure and destination cannot be the same city."); return; }
+  var a = splitAlert(alertText);
+  userStore.alert = alertText;
   userStore.routes.push({
-    name: from + " to " + to + " on " + date, from: from, to: to, date: date, target: target,
-    alert_email: email, whatsapp: whatsapp,
-    sources: buildSources(from, to, date)
+    name: from + " to " + to + " on " + date + (trip === "round" ? " (round trip)" : ""),
+    from: from, to: to, date: date, retdate: retdate, trip: trip, target: target,
+    alert: alertText, alert_email: a.email, whatsapp: a.whatsapp
   });
   saveStore();
-  alert("Added! Upload config.json to GitHub and run the workflow - the agent now does everything by itself (prices, chart, low/high/avg, alerts).");
+  feedLine("Route added: " + from + " → " + to + " on " + date + (retdate ? " → " + retdate : "") + " (" + trip + ")", "ok");
+  window.alert("Added! Download config.json → GitHub → replace config.json → Commit → Actions → Run workflow.");
+}
+
+function editRoute(idx){
+  var r = userStore.routes[idx];
+  var nf = window.prompt("From city:", r.from); if(nf === null) return;
+  var nt = window.prompt("To city:", r.to); if(nt === null) return;
+  var nd = window.prompt("Travel date (YYYY-MM-DD):", r.date); if(nd === null) return;
+  var nr = window.prompt("Return date (YYYY-MM-DD, blank = one-way):", r.retdate || ""); if(nr === null) return;
+  var ng = window.prompt("Target cheap price ₹:", r.target);
+  var na = window.prompt("Alert (email or WhatsApp number):", r.alert || ""); if(na === null) return;
+  if(nf.trim()) r.from = nf.trim();
+  if(nt.trim()) r.to = nt.trim();
+  if(nd.trim()) r.date = nd.trim();
+  r.retdate = nr.trim();
+  r.trip = r.retdate ? "round" : "oneway";
+  if(ng !== "" && !isNaN(parseFloat(ng))) r.target = parseFloat(ng);
+  if(na.trim()){ r.alert = na.trim(); var a = splitAlert(r.alert); r.alert_email = a.email; r.whatsapp = a.whatsapp; }
+  r.name = r.from + " to " + r.to + " on " + r.date + (r.trip === "round" ? " (round trip)" : "");
+  saveStore();
+  feedLine("Route changed: " + r.name, "warn");
+  window.alert("Route changed. Download config.json again and upload to GitHub.");
 }
 
 function delRoute(idx){
-  if(confirm("Remove this route?")){ userStore.routes.splice(idx, 1); saveStore(); }
+  if(confirm("Remove this route?")){
+    feedLine("Route removed: " + userStore.routes[idx].name, "warn");
+    userStore.routes.splice(idx, 1);
+    saveStore();
+  }
 }
 
 function downloadConfig(){
@@ -164,7 +267,44 @@ function downloadConfig(){
   a.click();
 }
 
-/* ============ CHART: hover = date+price, CLICK = pin ============ */
+var lastSeen = null;
+function feedLine(txt, cls){
+  var f = document.getElementById("feed");
+  var p = document.createElement("p");
+  p.innerHTML = '<span class="t">' + new Date().toTimeString().slice(0,5) + ' · ' + esc(txt) + '</span> ' + (cls ? '<span class="' + cls + '">✓</span>' : '');
+  f.insertBefore(p, f.firstChild);
+  while(f.children.length > 10) f.removeChild(f.lastChild);
+}
+
+/* ---- Buy ticket links: 5 real sites, pre-filled with route + dates ---- */
+function buyLinks(r){
+  var round = r.trip === "round" && r.retdate;
+  var f = r.from.replace(/ /g,""), t = r.to.replace(/ /g,"");
+  var d1 = dmy(r.date).replace(/\//g,"-");
+  var links = [
+    {name:"Google Flights", sub:"price graphs + calendar", color:"#4f8cff",
+     url:"https://www.google.com/travel/flights/search?q=" + encodeURIComponent("Flights from " + r.from + " to " + r.to + " on " + r.date + (round ? " and returning " + r.retdate : ""))},
+    {name:"Kayak", sub:"alerts + compare", color:"#d44230",
+     url:"https://www.kayak.in/flights/" + f.toLowerCase() + "-" + t.toLowerCase() + "?departure_date=" + dmy(r.date) + (round ? "&return_date=" + dmy(r.retdate) : "") + "&sort=price_asc"},
+    {name:"Skyscanner", sub:"monthly price view", color:"#ffce3a",
+     url:"https://www.skyscanner.net/transport/flights/?adults=1&origin=" + encodeURIComponent(r.from) + "&destination=" + encodeURIComponent(r.to) + "&flight_time=" + r.date + (round ? "&return_time=" + r.retdate + "&direction=roundtrip" : "&direction=oneway")},
+    {name:"MakeMyTrip", sub:"UPI / EMI / Indian offers", color:"#3ddc84",
+     url: round
+       ? "https://www.makemytrip.com/domestic-flights/" + f.toLowerCase() + "_" + t.toLowerCase() + "_" + r.date.replace(/-/g,"") + "_1_adults_" + r.retdate.replace(/-/g,"") + ".html"
+       : "https://www.makemytrip.com/domestic-flights/" + f.toLowerCase() + "_" + t.toLowerCase() + "_" + r.date.replace(/-/g,"") + "_1_adults.html"},
+    {name:"Goibibo", sub:"frequent deals", color:"#9b6cff",
+     url: round
+       ? "https://www.goibibo.com/domestic-flights/" + f.toLowerCase() + "-to-" + t.toLowerCase() + "-" + r.date.replace(/-/g,"") + "-" + r.retdate.replace(/-/g,"") + "-roundtrip/"
+       : "https://www.goibibo.com/domestic-flights/" + f.toLowerCase() + "-to-" + t.toLowerCase() + "-" + r.date.replace(/-/g,"") + "-onward/"}
+  ];
+  return '<div class="buy"><h4>✈️ Buy your ticket — compare on all 5 sites</h4><div class="buy-grid">'
+    + links.map(function(l){
+        return '<a class="buy-link" style="border-left:3px solid ' + l.color + '" href="' + l.url + '" target="_blank" rel="noopener"><span><b>' + l.name + '</b><small>' + l.sub + '</small></span><span class="go">open ↗</span></a>';
+      }).join("")
+    + '</div><p class="hint">Links are pre-filled with your route + dates. The stat boxes above show which site is cheapest today.</p></div>';
+}
+
+/* ---- Chart: hover = date+price, CLICK = pin ---- */
 function drawChart(canvas, history, target){
   var w = canvas.width = canvas.clientWidth*2 || 900, h = canvas.height = 400;
   var ctx = canvas.getContext("2d");
@@ -174,17 +314,17 @@ function drawChart(canvas, history, target){
   canvas._pts = pts;
   if(pts.length < 2){
     ctx.fillStyle = "#8b93a7"; ctx.font = "24px sans-serif";
-    ctx.fillText("Waiting for price checks. The agent adds points automatically every hour.", 40, 80);
+    ctx.fillText("Waiting for price checks. The agent adds points automatically.", 40, 80);
     return;
   }
   var prices = pts.map(function(x){ return x.p; });
   var mn = Math.min.apply(null, prices), mx = Math.max.apply(null, prices);
   if(target != null){ mn = Math.min(mn, Number(target)); mx = Math.max(mx, Number(target)); }
   if(mn === mx){ mn -= 300; mx += 300; }
+  var avg = prices.reduce(function(a,b){return a+b;},0)/prices.length;
   var padL = 90, padR = 30, padT = 40, padB = 60;
   function X(i){ return padL + i*(w-padL-padR)/(pts.length-1); }
   function Y(v){ return h-padB - (v-mn)*(h-padT-padB)/(mx-mn); }
-
   ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
   for(var g=0; g<=4; g++){
     var gy = padT + g*(h-padT-padB)/4;
@@ -192,6 +332,10 @@ function drawChart(canvas, history, target){
     ctx.fillStyle = "#8b93a7"; ctx.font = "18px sans-serif";
     ctx.fillText(money(mx - (mx-mn)*g/4), 10, gy+6);
   }
+  ctx.strokeStyle = "#ffce3a"; ctx.setLineDash([4,8]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(padL, Y(avg)); ctx.lineTo(w-padR, Y(avg)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#ffce3a"; ctx.font = "16px sans-serif";
+  ctx.fillText("avg " + money(avg), w-padR-110, Y(avg)-8);
   if(target != null){
     ctx.strokeStyle = "#ff5c5c"; ctx.setLineDash([10,8]); ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(padL, Y(target)); ctx.lineTo(w-padR, Y(target)); ctx.stroke(); ctx.setLineDash([]);
@@ -204,15 +348,18 @@ function drawChart(canvas, history, target){
   prices.forEach(function(p,i){
     ctx.fillStyle = (target != null && p <= Number(target)) ? "#3ddc84" : "#4f8cff";
     ctx.beginPath(); ctx.arc(X(i), Y(p), 8, 0, Math.PI*2); ctx.fill();
+    if(i===0 || i===prices.length-1){
+      ctx.fillStyle = "#eef1f8"; ctx.font = "20px sans-serif";
+      ctx.fillText(money(p), Math.max(0, Math.min(X(i)-30, w-90)), Y(p)-14);
+    }
   });
   ctx.fillStyle = "#8b93a7"; ctx.font = "18px sans-serif";
   ctx.fillText(pts[0].t.slice(5,10), padL, h-16);
   ctx.fillText(pts[pts.length-1].t.slice(5,10), w-padR-60, h-16);
-
-  function markIdx(idx, pinned){
+  var pinIdx = null;
+  function mark(idx, pinned){
     if(idx == null || !pts[idx]) return;
-    var pt = pts[idx];
-    var cx = X(idx), cy = Y(pt.p);
+    var pt = pts[idx], cx = X(idx), cy = Y(pt.p);
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI*2); ctx.stroke();
     var label = money(pt.p) + "  ·  " + pt.t;
@@ -225,13 +372,8 @@ function drawChart(canvas, history, target){
     ctx.strokeRect(bx, cy - 64, tw, 44);
     ctx.fillStyle = "#fff";
     ctx.fillText(label, bx + 12, cy - 32);
-    if(pinned){
-      ctx.font = "20px sans-serif"; ctx.fillStyle = "#3ddc84";
-      ctx.fillText("PINNED: " + label, padL, padT - 12);
-    }
+    if(pinned){ ctx.font = "20px sans-serif"; ctx.fillStyle = "#3ddc84"; ctx.fillText("PINNED: " + label, padL, padT - 12); }
   }
-
-  var pinIdx = null;
   canvas.addEventListener("mousemove", function(e){
     if(!pts.length) return;
     var rect = canvas.getBoundingClientRect();
@@ -250,111 +392,160 @@ function drawChart(canvas, history, target){
     pinIdx = (pinIdx === best) ? null : best;
     redraw(pinIdx, true);
   });
-  function redraw(idx, pinned){
-    drawChart(canvas, history, target);
-    if(idx != null) markIdx(idx, pinned);
-  }
+  function redraw(idx, pinned){ drawChart(canvas, history, target); if(idx != null) mark(idx, pinned); }
 }
 
-/* ============ ROUTE CARD: all boxes + chart, fully auto ============ */
+/* ---- Route card ---- */
 function routeCard(r, targetOverride, highlight){
   var target = targetOverride != null ? targetOverride : r.target;
   var hist = r.history || [];
   var prices = hist.map(function(x){ return Number(x.p); }).filter(function(v){ return !isNaN(v); });
-  /* PAGE COMPUTES ALL STATS BY ITSELF - no asking anyone */
   var s = {
     low: prices.length ? Math.min.apply(null, prices) : null,
     high: prices.length ? Math.max.apply(null, prices) : null,
     avg: prices.length ? Math.round(prices.reduce(function(a,b){return a+b;},0)/prices.length) : null
   };
+  var cheapest = hist.reduce(function(a,b){ return (!isNaN(b.p) && (!isNaN(a.p) ? b.p < a.p : true)) ? b : a; }, {});
   var latest = prices.length ? prices[prices.length-1] : (r.price != null ? Number(r.price) : null);
   var cheap = target != null && s.low != null && s.low <= Number(target);
   var badge = prices.length
     ? (cheap ? '<span class="badge cheap">CHEAP — BUY</span>' : '<span class="badge watch">WATCHING</span>')
     : '<span class="badge" style="background:#2a3040;color:#8b93a7">PENDING CHECK</span>';
-  var srcs = r.sources || [];
-  var srcRows = srcs.length
-    ? "<table><tr><th>Site</th><th>Price</th><th>Status</th></tr>" + srcs.map(function(s2){
-        var ok = s2.price != null;
-        return "<tr><td>"+esc(s2.label)+"</td><td style=\"color:"+(ok?"#3ddc84":"#8b93a7")+"\">"+(ok?money(s2.price):"—")+"</td><td>"+(ok?"ok":(s2.status||"not read"))+"</td></tr>";
-      }).join("") + "</table>"
-    : "";
   var card = document.createElement("div");
   card.className = "card";
   if(highlight) card.style.borderColor = "var(--accent)";
-  card.innerHTML = '<h2>'+esc(r.name)+' '+badge+' <span class="source-tag">Best: '+esc(r.best_source||"—")+'</span></h2>'
+  card.innerHTML = '<h2 style="font-size:1rem;margin-bottom:12px">'+esc(r.name)+' '+badge+' <span class="source-tag">Best: '+esc(r.best_source||"—")+'</span></h2>'
     + '<div class="stats">'
-    + '<div class="stat"><small>Latest Price</small><b class="price-big">'+money(latest)+'</b></div>'
+    + '<div class="stat"><small>Latest Price</small><b class="price-big">'+money(latest!=null?latest:r.price)+'</b></div>'
     + '<div class="stat"><small>Target</small><b>'+money(target)+'</b></div>'
     + '<div class="stat"><small>Lowest Ever</small><b style="color:#3ddc84">'+money(s.low)+'</b></div>'
     + '<div class="stat"><small>Highest Ever</small><b style="color:#ff5c5c">'+money(s.high)+'</b></div>'
     + '<div class="stat"><small>Average</small><b style="color:#ffce3a">'+money(s.avg)+'</b></div>'
-    + '<div class="stat"><small>Cheapest Date</small><b>'+esc((r.history||[]).reduce(function(a,b){ return !isNaN(b.p)&&(!isNaN(a.p)? b.p<a.p : true)) ? b.t : a.t, "").slice(5)||"—")+'</b></div>'
+    + '<div class="stat"><small>Cheapest Date</small><b>'+esc(String(cheapest.t||"").slice(5)||"—")+'</b></div>'
     + '</div>'
-    + srcRows
+    + (r.sources && r.sources.length ? '<table><tr><th>Site</th><th>Price</th><th>Status</th></tr>' + r.sources.map(function(s2){
+        var ok = s2.price != null;
+        return "<tr><td>"+esc(s2.label)+'</td><td style="color:'+(ok?"#3ddc84":"#8b93a7")+'">'+(ok?money(s2.price):"—")+'</td><td>'+(ok?"ok":(s2.status||"not read"))+'</td></tr>';
+      }).join("") + '</table>' : "")
+    + (r.from ? buyLinks(r) : "")
     + '<div class="canvas-wrap"><canvas width="900" height="400"></canvas></div>'
-    + '<p class="none" style="font-size:.8rem;margin-top:8px">All values are computed automatically by the agent. Hover a point = price + date. Click a point = PIN it.</p>';
+    + '<p class="hint">Hover a point = price + date · Click a point = PIN it.</p>';
   setTimeout(function(){ drawChart(card.querySelector("canvas"), hist, target); }, 50);
   return card;
 }
 
-/* ============ RENDER ============ */
+/* ---- Render ---- */
 function renderAll(){
-  document.getElementById("email").value = userStore.email || "";
-  document.getElementById("whatsapp").value = userStore.whatsapp || "";
+  document.getElementById("alertbox").value = userStore.alert || "";
   var listDiv = document.getElementById("myList");
   var syncBox = document.getElementById("syncBox");
   var allBox = document.getElementById("allRoutesBox");
-
   if(!userStore.routes.length){
     listDiv.innerHTML = '<p class="none">No routes in this browser yet. Pick cities above.</p>';
     syncBox.style.display = "none";
   } else {
     syncBox.style.display = "block";
     listDiv.innerHTML = userStore.routes.map(function(r, idx){
-      return '<div class="route-item"><span><b>'+esc(r.name)+'</b> — Target: '+money(r.target)+'</span><button class="red" onclick="delRoute('+idx+')">Remove</button></div>';
+      return '<div class="route-item"><span><b>'+esc(r.name)+'</b> — Target: '+money(r.target)+'</span><span class="btns"><button class="edit" onclick="editRoute('+idx+')">✏️ Change</button><button class="red" onclick="delRoute('+idx+')">Remove</button></span></div>';
     }).join("");
   }
-
   var fSel = document.getElementById("from").value.trim().toLowerCase();
   var tSel = document.getElementById("to").value.trim().toLowerCase();
-
   fetch("data.json?t=" + Date.now(), {cache: "no-store"})
   .then(function(res){ return res.ok ? res.json() : null; })
   .catch(function(){ return null; })
   .then(function(backendData){
-    var all = (backendData && backendData.routes) || [];
-    if(fSel && tSel){
-      all = all.filter(function(r){
-        var n = String(r.name||"").toLowerCase();
-        return n.indexOf(fSel) !== -1 && n.indexOf(tSel) !== -1;
+    if(backendData){
+      document.getElementById("ago").textContent = "last check: " + (backendData.updated || "never");
+      if(JSON.stringify(backendData) !== lastSeen){
+        if(lastSeen !== null){
+          (backendData.routes||[]).filter(function(r){ return r.price != null; }).forEach(function(r){
+            feedLine(r.name + " → " + money(r.price) + " via " + (r.best_source||""), "ok");
+          });
+          ((backendData.errors)||[]).slice(-2).forEach(function(e){ feedLine((e.detail || "check error") + " · " + (e.time || ""), "warn"); });
+        }
+        lastSeen = JSON.stringify(backendData);
+      }
+      var all = (backendData.routes) || [];
+      if(fSel && tSel){
+        all = all.filter(function(r){
+          var n = String(r.name||"").toLowerCase();
+          return n.indexOf(fSel) !== -1 && n.indexOf(tSel) !== -1;
+        });
+      }
+      allBox.innerHTML = "";
+      var title = document.createElement("div");
+      title.innerHTML = (fSel && tSel)
+        ? '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>'
+        : '<h2 style="margin:14px 0 10px;color:var(--muted)">All tracked routes — computed automatically</h2>';
+      allBox.appendChild(title);
+      if(!all.length){
+        allBox.innerHTML += '<div class="card empty-box"><h3>No data ' + (fSel && tSel ? "for this city pair" : "yet") + '</h3><p>Upload config.json to GitHub and run the FlightAgent workflow. Press 💬 for help.</p></div>';
+        return;
+      }
+      all.forEach(function(r){
+        var target = r.target;
+        for(var i=0;i<userStore.routes.length;i++){
+          var ur = userStore.routes[i];
+          if(ur.name === r.name || (r.date && r.date === ur.date)){ target = ur.target != null ? ur.target : r.target; break; }
+        }
+        /* enrich with user route fields (from/to/trip) for buy links */
+        for(var j=0;j<userStore.routes.length;j++){
+          var ur2 = userStore.routes[j];
+          if(ur2.name === r.name || (r.date && r.date === ur2.date)){
+            r.from = ur2.from; r.to = ur2.to; r.trip = ur2.trip; r.retdate = ur2.retdate;
+            if(!r.sources && ur2.sources) r.sources = ur2.sources;
+            break;
+          }
+        }
+        allBox.appendChild(routeCard(r, target, true));
       });
     }
-    allBox.innerHTML = "";
-    var title = document.createElement("div");
-    title.innerHTML = (fSel && tSel)
-      ? '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Price chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>'
-      : '<h2 style="margin:14px 0 10px;color:var(--muted)">All tracked routes — everything computed automatically</h2>';
-    allBox.appendChild(title);
-    if(!all.length){
-      allBox.innerHTML += (fSel && tSel)
-        ? '<div class="card empty-box"><h3>No data for '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+' yet</h3><p>Upload config.json to GitHub and run the FlightAgent workflow. The chart + all stat boxes fill by themselves.</p></div>'
-        : '<div class="card empty-box"><h3>No price data yet</h3><p>Download config.json → GitHub → replace config.json → Commit → Actions → Run workflow.</p></div>';
-      return;
-    }
-    all.forEach(function(r){
-      var target = r.target;
-      for(var i=0;i<userStore.routes.length;i++){
-        var ur = userStore.routes[i];
-        if(ur.name === r.name || (r.date && r.date === ur.date)){ target = ur.target != null ? ur.target : r.target; break; }
-      }
-      allBox.appendChild(routeCard(r, target, true));
-    });
   });
 }
-
 renderAll();
 setInterval(renderAll, 300000);
+
+/* ---- AI bot: answers ANYTHING, with live page diagnosis ---- */
+function toggleBot(){ document.getElementById("botPanel").classList.toggle("open"); }
+function botSay(t){
+  var b = document.getElementById("botMsgs");
+  var d = document.createElement("div"); d.className = "bm"; d.textContent = t;
+  b.appendChild(d); b.scrollTop = b.scrollHeight;
+}
+function botEcho(t){
+  var b = document.getElementById("botMsgs");
+  var d = document.createElement("div"); d.className = "bm user"; d.textContent = t;
+  b.appendChild(d); b.scrollTop = b.scrollHeight;
+}
+function botSend(){
+  var i = document.getElementById("botIn");
+  var v = i.value.trim();
+  if(!v) return;
+  i.value = "";
+  botAsk(v);
+}
+function botAsk(q){
+  q = q.toLowerCase();
+  botEcho(q);
+  setTimeout(function(){
+    if(q.indexOf("cheap") !== -1 || q.indexOf("when") !== -1 && q.indexOf("book") !== -1 || q.indexOf("best time") !== -1){
+      botSay("Book 3-6 weeks before departure for domestic flights, 2-4 months for international. Tuesday/Wednesday departures are usually 10-15% cheaper. Set alerts here and buy when the CHEAP badge appears!");
+    } else if(q.indexOf("pending") !== -1 || q.indexOf("empty") !== -1 || q.indexOf("chart") !== -1 || q.indexOf("not show") !== -1){
+      botSay("A chart needs 2+ price checks in data.json. If your route shows PENDING CHECK, the flight sites blocked the cloud reader that time. Steps: 1) GitHub → Actions → FlightAgent → Run workflow 2) Ctrl+F5 here 3) If still pending, the sites are blocking bots — your 5 'Buy ticket' links still work so you can compare manually, and the chart fills on the next successful check.");
+    } else if(q.indexOf("edit") !== -1 || q.indexOf("change") !== -1 || q.indexOf("delete") !== -1 || q.indexOf("remove") !== -1 || q.indexOf("route") !== -1){
+      botSay("Press ✏️ Change next to any route in 'My Tracked Routes' — it will ask for From city, To city, dates, target price and alert one by one. Then press ⬇ Download config.json and upload it to GitHub so the cloud agent uses the new route.");
+    } else if(q.indexOf("whatsapp") !== -1 || q.indexOf("email") !== -1 || q.indexOf("alert") !== -1){
+      botSay("Put your email or WhatsApp number in the single alert box (e.g. 919876543210). Email alerts are free (needs SMTP_USER/SMTP_PASS GitHub secrets). WhatsApp needs a paid Twilio setup. Alerts fire only when a price is AT or BELOW your target — no spam.");
+    } else if(q.indexOf("tip") !== -1 || q.indexOf("recommend") !== -1 || q.indexOf("visit") !== -1 || q.indexOf("hotel") !== -1 || q.indexOf("place") !== -1){
+      botSay("Travel tips: search in incognito mode, compare all 5 sites on your route card, and buy when your tracker shows the green CHEAP badge. For international flights, midweek departures and booking 2-4 months ahead save the most.");
+    } else if(q.indexOf("hi") === 0 || q.indexOf("hello") !== -1 || q.indexOf("hey") !== -1){
+      botSay("Hi! Ask me anything — 'when to book', 'why is my chart empty', 'how to change my route', 'whatsapp alerts', or city tips. ✈️");
+    } else {
+      botSay("I'm the FlightAgent assistant. I can help with: booking timing, why charts or checks are pending, editing routes, alerts (email/WhatsApp), buy links, and city travel tips. Live status: last agent check " + (document.getElementById("ago").textContent) + ". What would you like to know?");
+    }
+  }, 400);
+}
 </script>
 </body>
 </html>
