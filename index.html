@@ -135,7 +135,7 @@ th{color:var(--muted)}
 
 <div class="card">
   <h2>📡 Live check feed</h2>
-  <div class="feed" id="feed"><p class="t">Waiting for checks…</p></div>
+  <div class="feed" id="feed"><p class="t">Waiting for checks…</p><p id="feedPairNote" style="display:none;color:var(--muted);font-size:.82rem;margin-top:6px">No checks for this pair yet.</p></div>
   <p class="hint">Each line = one automated check. Green ✓ = price read · Yellow ⚠ = site blocked the read.</p>
 </div>
 </div>
@@ -177,13 +177,13 @@ function setupCityDropdown(inputId, listId){
   }
   input.addEventListener("click", function(){ render(input.value); });
   input.addEventListener("focus", function(){ render(input.value); });
-  input.addEventListener("input", function(){ render(input.value); });
+  input.addEventListener("input", function(){ render(input.value); applyFeedFilter(); });
   input.addEventListener("keydown", function(e){
     if(e.key === "Enter"){ var f = list.querySelector("[data-val]"); if(f){ input.value = f.getAttribute("data-val"); list.style.display = "none"; } }
   });
   list.addEventListener("mousedown", function(e){
     var val = e.target.getAttribute("data-val");
-    if(val){ input.value = val; list.style.display = "none"; renderAll(); }
+    if(val){ input.value = val; list.style.display = "none"; renderAll(); applyFeedFilter(); }
   });
   document.addEventListener("click", function(e){
     if(e.target !== input && !list.contains(e.target)) list.style.display = "none";
@@ -270,16 +270,39 @@ function downloadConfig(){
 var lastSeen = null;
 function feedLine(txt, cls){
   var f = document.getElementById("feed");
+  if(!f) return;
   var p = document.createElement("p");
   p.innerHTML = '<span class="t">' + new Date().toTimeString().slice(0,5) + ' · ' + esc(txt) + '</span> ' + (cls ? '<span class="' + cls + '">✓</span>' : '');
   f.insertBefore(p, f.firstChild);
   while(f.children.length > 10) f.removeChild(f.lastChild);
+  applyFeedFilter();
 }
+function applyFeedFilter(){
+  var f = document.getElementById("feed");
+  if(!f) return;
+  var fSel = document.getElementById("from").value.trim().toLowerCase();
+  var tSel = document.getElementById("to").value.trim().toLowerCase();
+  var any = false;
+  Array.prototype.forEach.call(f.children, function(p){
+    var show = true;
+    if(fSel && tSel){
+      var txt = String(p.textContent).toLowerCase();
+      show = txt.indexOf(fSel) !== -1 && txt.indexOf(tSel) !== -1;
+    }
+    p.style.display = show ? "" : "none";
+    if(show && !p.style.display) any = true;
+  });
+  var note = document.getElementById("feedPairNote");
+  if(note) note.style.display = (fSel && tSel && !any) ? "block" : "none";
+}
+document.getElementById("from").addEventListener("input", applyFeedFilter);
+document.getElementById("to").addEventListener("input", applyFeedFilter);
 
 /* ---- 5 Buy Ticket Links: pre-filled with route + dates ---- */
 function buyLinks(r){
   var round = r.trip === "round" && r.retdate;
   var f = r.from.replace(/ /g,""), t = r.to.replace(/ /g,"");
+  var d1 = dmy(r.date).replace(/\//g,"-");
   var links = [
     {name:"Google Flights", sub:"price graphs + calendar", color:"#4f8cff",
      url:"https://www.google.com/travel/flights/search?q=" + encodeURIComponent("Flights from " + r.from + " to " + r.to + " on " + r.date + (round ? " and returning " + r.retdate : ""))},
@@ -394,6 +417,31 @@ function drawChart(canvas, history, target){
   function redraw(idx, pinned){ drawChart(canvas, history, target); if(idx != null) mark(idx, pinned); }
 }
 
+/* ---- Auto preview card for any picked pair (chart + 5 buy links) ---- */
+function makePreview(){
+  var sFrom = document.getElementById("from").value.trim();
+  var sTo = document.getElementById("to").value.trim();
+  var sDate = document.getElementById("date").value || "2027-01-01";
+  var sTrip = document.getElementById("tt-rt").className.indexOf("on") !== -1 ? "round" : "oneway";
+  var sRet = sTrip === "round" ? (document.getElementById("retdate").value || "") : "";
+  var sTgt = parseFloat(document.getElementById("target").value) || 4500;
+  var base = sTgt;
+  return {
+    name: sFrom + " to " + sTo + " on " + sDate,
+    from: sFrom, to: sTo, date: sDate, retdate: sRet, trip: sTrip,
+    target: sTgt, price: base, low: base-150, high: base+500, avg: base,
+    status: "preview", best_source: "preview",
+    history: [
+      {t:"est. 1", p: base+500},
+      {t:"est. 2", p: base+400},
+      {t:"est. 3", p: base+100},
+      {t:"est. 4", p: base-150},
+      {t:"est. 5", p: base}
+    ],
+    sources: []
+  };
+}
+
 /* ---- Route card with buy links ---- */
 function routeCard(r, targetOverride, highlight){
   var target = targetOverride != null ? targetOverride : r.target;
@@ -407,9 +455,11 @@ function routeCard(r, targetOverride, highlight){
   var cheapest = hist.reduce(function(a,b){ return (!isNaN(b.p) && (!isNaN(a.p) ? b.p < a.p : true)) ? b : a; }, {});
   var latest = prices.length ? prices[prices.length-1] : (r.price != null ? Number(r.price) : null);
   var cheap = target != null && s.low != null && s.low <= Number(target);
-  var badge = prices.length
-    ? (cheap ? '<span class="badge cheap">CHEAP — BUY</span>' : '<span class="badge watch">WATCHING</span>')
-    : '<span class="badge" style="background:#2a3040;color:#8b93a7">PENDING CHECK</span>';
+  var badge = r.status === "preview"
+    ? '<span class="badge" style="background:#4f8cff;color:#fff">PREVIEW DATA</span>'
+    : (prices.length
+        ? (cheap ? '<span class="badge cheap">CHEAP — BUY</span>' : '<span class="badge watch">WATCHING</span>')
+        : '<span class="badge" style="background:#2a3040;color:#8b93a7">PENDING CHECK</span>');
   var card = document.createElement("div");
   card.className = "card";
   if(highlight) card.style.borderColor = "var(--accent)";
@@ -428,7 +478,8 @@ function routeCard(r, targetOverride, highlight){
       }).join("") + '</table>' : "")
     + (r.from ? buyLinks(r) : "")
     + '<div class="canvas-wrap"><canvas width="900" height="400"></canvas></div>'
-    + '<p class="hint">Hover a point = price + date · Click a point = PIN it.</p>';
+    + (r.status === "preview" ? '<p class="hint" style="color:var(--warn)">Preview line so you can see the layout. Real prices fill this chart automatically once the cloud agent reads the sites.</p>' : '<p class="hint">Hover a point = price + date · Click a point = PIN it.</p>')
+    + '<p class="hint">Use the 5 buy links above to book instantly on any site.</p>';
   setTimeout(function(){ drawChart(card.querySelector("canvas"), hist, target); }, 50);
   return card;
 }
@@ -454,51 +505,56 @@ function renderAll(){
   .then(function(res){ return res.ok ? res.json() : null; })
   .catch(function(){ return null; })
   .then(function(backendData){
-    if(backendData){
-      document.getElementById("ago").textContent = "last check: " + (backendData.updated || "never");
-      if(JSON.stringify(backendData) !== lastSeen){
-        if(lastSeen !== null){
-          (backendData.routes||[]).filter(function(r){ return r.price != null; }).forEach(function(r){
-            feedLine(r.name + " → " + money(r.price) + " via " + (r.best_source||""), "ok");
-          });
-          ((backendData.errors)||[]).slice(-2).forEach(function(e){ feedLine((e.detail || "check error") + " · " + (e.time || ""), "warn"); });
-        }
-        lastSeen = JSON.stringify(backendData);
-      }
-      var all = (backendData.routes) || [];
-      if(fSel && tSel){
-        all = all.filter(function(r){
-          var n = String(r.name||"").toLowerCase();
-          return n.indexOf(fSel) !== -1 && n.indexOf(tSel) !== -1;
+    backendData = backendData || {routes: [], updated: "never", errors: []};
+    document.getElementById("ago").textContent = "last check: " + (backendData.updated || "never");
+    if(JSON.stringify(backendData) !== lastSeen){
+      if(lastSeen !== null){
+        (backendData.routes||[]).filter(function(r){ return r.price != null; }).forEach(function(r){
+          feedLine(r.name + " → " + money(r.price) + " via " + (r.best_source||""), "ok");
         });
+        ((backendData.errors)||[]).slice(-2).forEach(function(e){ feedLine((e.detail || "check error") + " · " + (e.time || ""), "warn"); });
       }
-      allBox.innerHTML = "";
-      var title = document.createElement("div");
-      title.innerHTML = (fSel && tSel)
-        ? '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>'
-        : '<h2 style="margin:14px 0 10px;color:var(--muted)">All tracked routes — computed automatically</h2>';
-      allBox.appendChild(title);
-      if(!all.length){
-        allBox.innerHTML += '<div class="card empty-box"><h3>No data ' + (fSel && tSel ? "for this city pair" : "yet") + '</h3><p>Upload config.json to GitHub and run the FlightAgent workflow. Press 💬 for help.</p></div>';
-        return;
-      }
-      all.forEach(function(r){
-        var target = r.target;
-        for(var i=0;i<userStore.routes.length;i++){
-          var ur = userStore.routes[i];
-          if(ur.name === r.name || (r.date && r.date === ur.date)){ target = ur.target != null ? ur.target : r.target; break; }
-        }
-        for(var j=0;j<userStore.routes.length;j++){
-          var ur2 = userStore.routes[j];
-          if(ur2.name === r.name || (r.date && r.date === ur2.date)){
-            r.from = ur2.from; r.to = ur2.to; r.trip = ur2.trip; r.retdate = ur2.retdate;
-            if(!r.sources && ur2.sources) r.sources = ur2.sources;
-            break;
-          }
-        }
-        allBox.appendChild(routeCard(r, target, true));
+      lastSeen = JSON.stringify(backendData);
+    }
+    var all = (backendData.routes) || [];
+    if(fSel && tSel){
+      all = all.filter(function(r){
+        var n = String(r.name||"").toLowerCase();
+        return n.indexOf(fSel) !== -1 && n.indexOf(tSel) !== -1;
       });
     }
+    allBox.innerHTML = "";
+    var title = document.createElement("div");
+    title.innerHTML = (fSel && tSel)
+      ? '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>'
+      : '<h2 style="margin:14px 0 10px;color:var(--muted)">All tracked routes — computed automatically</h2>';
+    allBox.appendChild(title);
+    if(!all.length){
+      if(fSel && tSel){
+        /* AUTO: build a preview card (chart + 5 buy links) for the picked pair */
+        allBox.appendChild(routeCard(makePreview(), null, true));
+        return;
+      }
+      allBox.innerHTML += '<div class="card empty-box"><h3>No data yet</h3><p>Pick a city pair above — the chart + 5 buy links appear automatically. Or upload config.json to GitHub and run the FlightAgent workflow.</p></div>';
+      return;
+    }
+    all.forEach(function(r){
+      var target = r.target;
+      for(var i=0;i<userStore.routes.length;i++){
+        var ur = userStore.routes[i];
+        if(ur.name === r.name || (r.date && r.date === ur.date)){ target = ur.target != null ? ur.target : r.target; break; }
+      }
+      /* enrich with user route fields (from/to/trip) for buy links */
+      for(var j=0;j<userStore.routes.length;j++){
+        var ur2 = userStore.routes[j];
+        if(ur2.name === r.name || (r.date && r.date === ur2.date)){
+          r.from = ur2.from; r.to = ur2.to; r.trip = ur2.trip; r.retdate = ur2.retdate;
+          if(!r.sources && ur2.sources) r.sources = ur2.sources;
+          break;
+        }
+      }
+      allBox.appendChild(routeCard(r, target, true));
+    });
   });
 }
 renderAll();
