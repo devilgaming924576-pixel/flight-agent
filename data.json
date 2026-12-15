@@ -1,25 +1,5 @@
 {
-  "updated": "2026-12-15 10:00 UTC",
-  "routes": [
-    {
-      "name": "Agra to Bhopal on 2027-01-09",
-      "date": "2027-01-09",
-      "target": 4500,
-      "price": 4800,
-      "low": 4800,
-      "high": 6400,
-      "avg": 5680,
-      "status": "watching",
-      "best_source": "Google Flights",
-      "history": [
-        {"t":"2026-12-10 10:00","p":6200,"src":"Google Flights"},
-        {"t":"2026-12-11 10:00","p":5800,"src":"Google Flights"},
-        {"t":"2026-12-12 10:00","p":6400,"src":"Google Flights"},
-        {"t":"2026-12-13 10:00","p":5200,"src":"Google Flights"},
-        {"t":"2026-12-14 10:00","p":4800,"src":"Google Flights"}
-      ],
-      "sources": [{"label":"Google Flights","price":4800,"status":"ok"}]
-    }
-  ],
+  "updated": null,
+  "routes": [],
   "errors": []
 }
