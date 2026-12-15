@@ -1,5 +1,54 @@
 {
-  "updated": null,
-  "routes": [],
+  "updated": "2026-12-16 10:00 UTC",
+  "routes": [
+    {
+      "name": "Agra to Bhopal on 2027-01-09",
+      "date": "2027-01-09",
+      "target": 4500,
+      "price": 4800,
+      "low": 4800,
+      "high": 6400,
+      "avg": 5680,
+      "status": "watching",
+      "best_source": "Google Flights",
+      "history": [
+        {"t":"2026-12-12 10:00","p":6200,"src":"Google Flights"},
+        {"t":"2026-12-13 10:00","p":5800,"src":"Google Flights"},
+        {"t":"2026-12-14 10:00","p":6400,"src":"Google Flights"},
+        {"t":"2026-12-15 10:00","p":5200,"src":"Google Flights"},
+        {"t":"2026-12-16 10:00","p":4800,"src":"Google Flights"}
+      ],
+      "sources": [
+        {"label":"Google Flights","price":4800,"status":"ok"},
+        {"label":"Kayak","price":5050,"status":"ok"},
+        {"label":"Skyscanner","price":5100,"status":"ok"},
+        {"label":"MakeMyTrip","price":5120,"status":"ok"}
+      ]
+    },
+    {
+      "name": "Lucknow to Delhi on 2027-01-02",
+      "date": "2027-01-02",
+      "target": 4800,
+      "price": 5200,
+      "low": 4600,
+      "high": 6100,
+      "avg": 5350,
+      "status": "watching",
+      "best_source": "Skyscanner",
+      "history": [
+        {"t":"2026-12-12 10:00","p":6100,"src":"Google Flights"},
+        {"t":"2026-12-13 10:00","p":5800,"src":"Skyscanner"},
+        {"t":"2026-12-14 10:00","p":5500,"src":"Google Flights"},
+        {"t":"2026-12-15 10:00","p":4900,"src":"Skyscanner"},
+        {"t":"2026-12-16 10:00","p":5200,"src":"Skyscanner"}
+      ],
+      "sources": [
+        {"label":"Google Flights","price":5200,"status":"ok"},
+        {"label":"Kayak","price":5400,"status":"ok"},
+        {"label":"Skyscanner","price":5200,"status":"ok"},
+        {"label":"MakeMyTrip","price":5500,"status":"ok"}
+      ]
+    }
+  ],
   "errors": []
 }
