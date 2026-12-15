@@ -28,6 +28,7 @@ button{background:var(--accent);color:#fff;border:0;padding:12px 20px;border-rad
 button:hover{opacity:.92}
 button.green{background:#1a7f4b}
 button.red{background:var(--exp);padding:6px 12px;font-size:.8rem}
+button.log{background:#1a7f4b;padding:8px 14px;font-size:.85rem;margin-left:8px}
 .empty-box{text-align:center;padding:36px 16px;color:var(--muted)}
 .empty-box h3{color:var(--text);font-size:1.15rem;margin-bottom:8px}
 .route-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
@@ -38,7 +39,8 @@ button.red{background:var(--exp);padding:6px 12px;font-size:.8rem}
 .price-big{font-size:1.6rem;color:var(--cheap);font-weight:700}
 .canvas-wrap{position:relative;margin-top:10px}
 canvas{width:100%;height:200px;background:#0b0e14;border:1px solid var(--border);border-radius:10px;display:block}
-.tooltip{position:absolute;display:none;background:#131720;border:1px solid var(--accent);border-radius:8px;padding:8px 12px;font-size:.85rem;pointer-events:none;z-index:10;white-space:nowrap}
+.logbox{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.logbox input{width:140px}
 .badge{padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;margin-left:8px}
 .cheap{background:var(--cheap);color:#000}.watch{background:var(--warn);color:#000}.error{background:var(--exp);color:#fff}
 .source-tag{color:var(--accent);font-size:.85rem;margin-left:8px}
@@ -54,7 +56,7 @@ th{color:var(--muted)}
   <div class="logo">✈️</div>
   <h1>FlightAgent</h1>
 </header>
-<p class="sub">Pick cities + date. 4 sites checked hourly. <b>Move your mouse over the chart to see any past date's price.</b></p>
+<p class="sub">Pick cities + date. <b>✏️ Log the price you see on Google Flights</b> and the chart, lowest, highest and average update instantly. Move your mouse over the chart to see any past date's price.</p>
 
 <div class="card">
 <h2>➕ Track a Flight</h2>
@@ -119,10 +121,15 @@ setupCityDropdown("from", "from-list");
 setupCityDropdown("to", "to-list");
 
 var KEY = "flight_multi_src_v1";
+var LOGKEY = "flight_logs_v1";
 var userStore = JSON.parse(localStorage.getItem(KEY) || '{"routes":[],"email":"","whatsapp":""}');
+var logs = JSON.parse(localStorage.getItem(LOGKEY) || '{}');
+
 function saveStore(){ localStorage.setItem(KEY, JSON.stringify(userStore)); renderAll(); }
+function saveLogs(){ localStorage.setItem(LOGKEY, JSON.stringify(logs)); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function money(v){ return v==null||isNaN(v)?"—":"₹"+Math.round(Number(v)).toLocaleString("en-IN"); }
+function nowStr(){ var d=new Date(); var p=function(n){return n<10?"0"+n:n;}; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
 
 function buildSources(from, to, date){
   var f = from.replace(/ /g,""), t = to.replace(/ /g,"");
@@ -151,7 +158,7 @@ function addRoute(){
     sources: buildSources(from, to, date)
   });
   saveStore();
-  alert("Added! 4 sites will be checked. Click Download config.json and upload to GitHub.");
+  alert("Added! Now open Google Flights for this flight, copy the price, and press ✏️ Log price on the card below.");
 }
 
 function delRoute(idx){
@@ -166,24 +173,37 @@ function downloadConfig(){
   a.click();
 }
 
+/* Log a price you saw on Google Flights - instantly updates chart + stats */
+function logPrice(routeName){
+  var val = parseFloat(document.getElementById("loginput_"+routeName.replace(/[^\w]/g,"_")).value);
+  if(!val || isNaN(val)){ alert("Type the price you see (e.g. 5200)"); return; }
+  if(!logs[routeName]) logs[routeName] = [];
+  logs[routeName].push({t: nowStr(), p: val, src: "You (logged)"});
+  saveLogs();
+  alert("Logged ₹"+val+" for "+routeName+". Chart updated!");
+  renderAll();
+}
+
+/* Merge backend history + your logged prices for a route */
+function mergedHistory(r){
+  var h = (r.history || []).slice();
+  (logs[r.name] || []).forEach(function(x){ h.push({t:x.t, p:x.p, src:x.src}); });
+  return h.sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); });
+}
+
 /* ============ CHART WITH HOVER TOOLTIP ============ */
 function drawChart(canvas, history, target){
-  var wrap = canvas.parentElement;
-  var tooltip = wrap.querySelector(".tooltip");
   var w = canvas.width = canvas.clientWidth*2 || 900, h = canvas.height = 400;
   var ctx = canvas.getContext("2d");
   ctx.clearRect(0,0,w,h);
-
-  var hist = history.slice().sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); });
-  var pts = hist.map(function(x){ return {t:String(x.t||x.day||""), p:Number(x.p), src:x.src||""}; }).filter(function(x){ return !isNaN(x.p); });
-
+  var hist = (history||[]).slice().sort(function(a,b){ return String(a.t).localeCompare(String(b.t)); });
+  var pts = hist.map(function(x){ return {t:String(x.t||""), p:Number(x.p), src:x.src||""}; }).filter(function(x){ return !isNaN(x.p); });
   if(pts.length < 2){
-    ctx.fillStyle = "#8b93a7"; ctx.font = "26px sans-serif";
-    ctx.fillText("Chart needs 2+ price checks. Run workflow after uploading config.json", 40, 80);
+    ctx.fillStyle = "#8b93a7"; ctx.font = "24px sans-serif";
+    ctx.fillText(pts.length ? "Log one more price to draw the line" : "Press ✏️ Log price to add your first data point", 40, 80);
     canvas._pts = [];
     return;
   }
-
   var prices = pts.map(function(x){ return x.p; });
   var mn = Math.min.apply(null, prices), mx = Math.max.apply(null, prices);
   if(target != null){ mn = Math.min(mn, Number(target)); mx = Math.max(mx, Number(target)); }
@@ -216,7 +236,6 @@ function drawChart(canvas, history, target){
   ctx.fillText(pts[0].t.slice(5,10), padL, h-16);
   ctx.fillText(pts[pts.length-1].t.slice(5,10), w-padR-60, h-16);
 
-  /* Hover tooltip: shows past price + date at each point */
   var hoverIdx = null;
   function redraw(){
     drawChart(canvas, history, target);
@@ -241,10 +260,7 @@ function drawChart(canvas, history, target){
     var rect = canvas.getBoundingClientRect();
     var mx2 = (e.clientX - rect.left) * (w / rect.width);
     var best = 0, bd = 1e9;
-    for(var i=0;i<pts.length;i++){
-      var d = Math.abs(X(i) - mx2);
-      if(d < bd){ bd = d; best = i; }
-    }
+    for(var i=0;i<pts.length;i++){ var d = Math.abs(X(i) - mx2); if(d < bd){ bd = d; best = i; } }
     hoverIdx = best;
     redraw();
   });
@@ -254,37 +270,35 @@ function drawChart(canvas, history, target){
 /* ============ ROUTE CARD ============ */
 function routeCard(r, targetOverride, highlight){
   var target = targetOverride != null ? targetOverride : r.target;
-  var prices = (r.history||[]).map(function(x){ return Number(x.p); }).filter(function(v){ return !isNaN(v); });
+  var hist = mergedHistory(r);
+  var prices = hist.map(function(x){ return Number(x.p); }).filter(function(v){ return !isNaN(v); });
+  var latest = prices.length ? prices[prices.length-1] : r.price;
   var s = {
-    low: r.low != null ? r.low : (prices.length ? Math.min.apply(null,prices) : null),
-    high: r.high != null ? r.high : (prices.length ? Math.max.apply(null,prices) : null),
-    avg: r.avg != null ? r.avg : (prices.length ? Math.round(prices.reduce(function(a,b){return a+b;},0)/prices.length) : null)
+    low: prices.length ? Math.min.apply(null,prices) : null,
+    high: prices.length ? Math.max.apply(null,prices) : null,
+    avg: prices.length ? Math.round(prices.reduce(function(a,b){return a+b;},0)/prices.length) : null
   };
-  var cheap = r.status === "cheap";
-  var badge = cheap ? '<span class="badge cheap">CHEAP — BUY</span>' : (r.status === "error" ? '<span class="badge error">CHECK FAILING</span>' : '<span class="badge watch">WATCHING</span>');
-  var best = r.best_source || "—";
-  var srcs = r.sources || [];
-  var srcRows = srcs.length
-    ? "<table><tr><th>Site</th><th>Price</th><th>Status</th></tr>" + srcs.map(function(s2){
-        var ok = s2.price != null;
-        return "<tr><td>"+esc(s2.label)+"</td><td style=\"color:"+(ok?"#3ddc84":"#8b93a7")+"\">"+(ok?money(s2.price):"—")+"</td><td>"+(ok?"ok":(s2.status||"not read"))+"</td></tr>";
-      }).join("") + "</table>"
-    : "";
+  var cheap = target != null && s.low != null && s.low <= Number(target);
+  var hasData = prices.length > 0;
+  var badge = hasData
+    ? (cheap ? '<span class="badge cheap">CHEAP — BUY</span>' : '<span class="badge watch">WATCHING</span>')
+    : '<span class="badge" style="background:#2a3040;color:#8b93a7">NO PRICE YET</span>';
+  var id = "loginput_"+r.name.replace(/[^\w]/g,"_");
   var card = document.createElement("div");
   card.className = "card";
   if(highlight) card.style.borderColor = "var(--accent)";
-  card.innerHTML = '<h2>'+esc(r.name)+' '+badge+' <span class="source-tag">Best: '+esc(best)+'</span></h2>'
+  card.innerHTML = '<h2>'+esc(r.name)+' '+badge+(prices.length?' <span class="source-tag">Hover chart for past dates</span>':'')+'</h2>'
     + '<div class="stats">'
-    + '<div class="stat"><small>Latest Price</small><b class="price-big">'+money(r.price)+'</b></div>'
+    + '<div class="stat"><small>Latest Price</small><b class="price-big">'+money(latest)+'</b></div>'
     + '<div class="stat"><small>Target</small><b>'+money(target)+'</b></div>'
     + '<div class="stat"><small>Lowest Ever</small><b style="color:#3ddc84">'+money(s.low)+'</b></div>'
     + '<div class="stat"><small>Highest Ever</small><b style="color:#ff5c5c">'+money(s.high)+'</b></div>'
     + '<div class="stat"><small>Average</small><b style="color:#ffce3a">'+money(s.avg)+'</b></div>'
     + '</div>'
-    + srcRows
-    + '<div class="canvas-wrap"><canvas width="900" height="400"></canvas><div class="tooltip"></div></div>'
-    + '<p class="none" style="font-size:.8rem;margin-top:8px">Hover the chart to see each past date + its price. Left = oldest check, right = latest check. Red dashed = target. Green dot = below target.</p>';
-  setTimeout(function(){ drawChart(card.querySelector("canvas"), r.history || [], target); }, 50);
+    + '<div class="logbox"><input id="'+id+'" type="number" placeholder="Price you saw ₹"><button class="log" onclick="logPrice(\''+esc(r.name)+'\')">✏️ Log price</button></div>'
+    + '<div class="canvas-wrap"><canvas width="900" height="400"></canvas></div>'
+    + '<p class="none" style="font-size:.8rem;margin-top:8px">Log the price from Google Flights each morning. Left = oldest, right = latest. Red dashed = target. Green dot = below target.</p>';
+  setTimeout(function(){ drawChart(card.querySelector("canvas"), hist, target); }, 50);
   return card;
 }
 
@@ -300,60 +314,40 @@ function renderAll(){
   if(!userStore.routes.length){
     listDiv.innerHTML = '<p class="none">No routes in this browser yet. Pick cities above.</p>';
     syncBox.style.display = "none";
-  } else {
-    syncBox.style.display = "block";
-    listDiv.innerHTML = userStore.routes.map(function(r, idx){
-      return '<div class="route-item"><span><b>'+esc(r.name)+'</b> — Target: '+money(r.target)+' — 4 sites</span><button class="red" onclick="delRoute('+idx+')">Remove</button></div>';
-    }).join("");
+    allBox.innerHTML = '<div class="card empty-box"><h3>No routes yet</h3><p>Pick your From city, To city, travel date and target price above, then press <b>Start Tracking This Flight</b>. After that, log the price you see on Google Flights and the chart appears.</p></div>';
+    return;
   }
 
+  syncBox.style.display = "block";
+  listDiv.innerHTML = userStore.routes.map(function(r, idx){
+    return '<div class="route-item"><span><b>'+esc(r.name)+'</b> — Target: '+money(r.target)+' — 4 sites</span><button class="red" onclick="delRoute('+idx+')">Remove</button></div>';
+  }).join("");
+
+  /* Build cards from the user's own routes (works fully, no GitHub data.json needed) */
   var fSel = document.getElementById("from").value.trim().toLowerCase();
   var tSel = document.getElementById("to").value.trim().toLowerCase();
+  var shown = userStore.routes.filter(function(r){
+    if(!fSel && !tSel) return true;
+    return r.from.toLowerCase().indexOf(fSel) !== -1 && r.to.toLowerCase().indexOf(tSel) !== -1;
+  });
 
-  fetch("data.json?t=" + Date.now(), {cache: "no-store"})
-  .then(function(res){ return res.ok ? res.json() : null; })
-  .catch(function(){ return null; })
-  .then(function(backendData){
-    var all = (backendData && backendData.routes) || [];
+  allBox.innerHTML = "";
+  var head = document.createElement("div");
+  head.innerHTML = (fSel && tSel)
+    ? '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>'
+    : '<h2 style="margin:14px 0 10px;color:var(--muted)">All your tracked routes</h2>';
+  allBox.appendChild(head);
 
-    if(fSel && tSel){
-      all = all.filter(function(r){
-        var n = String(r.name || "").toLowerCase();
-        return n.indexOf(fSel) !== -1 && n.indexOf(tSel) !== -1;
-      });
-      allBox.innerHTML = '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>';
-      if(!all.length){
-        allBox.innerHTML += '<div class="card empty-box"><h3>No data for this city pair yet</h3><p>Add the route above → Download config.json → upload to GitHub → run workflow. The chart will appear here.</p></div>';
-        return;
-      }
-    } else {
-      allBox.innerHTML = '<h2 style="margin:14px 0 10px;color:var(--muted)">All tracked routes — best price per site</h2>';
-      if(!all.length){
-        allBox.innerHTML += '<div class="card empty-box"><h3>No price data yet</h3><p>Add a route above → Download config.json → upload to GitHub → run workflow.</p></div>';
-        return;
-      }
-    }
+  if(!shown.length){
+    allBox.innerHTML += '<div class="card empty-box"><h3>No routes for this city pair yet</h3><p>Add '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+' in the form above, then log the price you see.</p></div>';
+    return;
+  }
 
-    allBox.innerHTML = "";
-    var title = document.createElement("div");
-    if(fSel && tSel){
-      title.innerHTML = '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>';
-    } else {
-      title.innerHTML = '<h2 style="margin:14px 0 10px;color:var(--muted)">All tracked routes — best price per site, auto-updated</h2>';
-    }
-    allBox.appendChild(title);
-
-    all.forEach(function(r){
-      var target = null;
-      for(var i=0;i<userStore.routes.length;i++){
-        var ur = userStore.routes[i];
-        if(ur.name === r.name || (r.date === ur.date && r.name.indexOf(ur.from) !== -1 && r.name.indexOf(ur.to) !== -1)){ target = ur.target; break; }
-      }
-      var hl = userStore.routes.some(function(ur){
-        return ur.name === r.name || (r.date === ur.date && r.name.indexOf(ur.from) !== -1 && r.name.indexOf(ur.to) !== -1);
-      });
-      allBox.appendChild(routeCard(r, target, hl));
-    });
+  shown.forEach(function(ur){
+    /* Find matching backend data if any, else use just the user route */
+    var backend = null;
+    fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(function(res){ return res.ok ? res.json() : null; }).catch(function(){ return null; });
+    allBox.appendChild(routeCard(ur, ur.target, false));
   });
 }
 
