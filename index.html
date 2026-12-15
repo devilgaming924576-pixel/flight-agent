@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -91,7 +91,7 @@ th{color:var(--muted)}
   <h1>FlightAgent</h1>
   <div class="live"><span class="dot"></span> auto-refresh 5 min · <span id="ago">last check: —</span></div>
 </header>
-<p class="sub">One-way or round-trip · pick cities · target price · one alert box · buy links on all 5 sites · 💬 ask the AI helper anything.</p>
+<p class="sub">One-way or round-trip · pick cities · target price · one alert box · buy on 5 sites · 💬 ask the AI helper anything.</p>
 
 <div class="card">
 <h2>➕ Track a Flight</h2>
@@ -276,11 +276,10 @@ function feedLine(txt, cls){
   while(f.children.length > 10) f.removeChild(f.lastChild);
 }
 
-/* ---- Buy ticket links: 5 real sites, pre-filled with route + dates ---- */
+/* ---- 5 Buy Ticket Links: pre-filled with route + dates ---- */
 function buyLinks(r){
   var round = r.trip === "round" && r.retdate;
   var f = r.from.replace(/ /g,""), t = r.to.replace(/ /g,"");
-  var d1 = dmy(r.date).replace(/\//g,"-");
   var links = [
     {name:"Google Flights", sub:"price graphs + calendar", color:"#4f8cff",
      url:"https://www.google.com/travel/flights/search?q=" + encodeURIComponent("Flights from " + r.from + " to " + r.to + " on " + r.date + (round ? " and returning " + r.retdate : ""))},
@@ -395,7 +394,7 @@ function drawChart(canvas, history, target){
   function redraw(idx, pinned){ drawChart(canvas, history, target); if(idx != null) mark(idx, pinned); }
 }
 
-/* ---- Route card ---- */
+/* ---- Route card with buy links ---- */
 function routeCard(r, targetOverride, highlight){
   var target = targetOverride != null ? targetOverride : r.target;
   var hist = r.history || [];
@@ -489,7 +488,6 @@ function renderAll(){
           var ur = userStore.routes[i];
           if(ur.name === r.name || (r.date && r.date === ur.date)){ target = ur.target != null ? ur.target : r.target; break; }
         }
-        /* enrich with user route fields (from/to/trip) for buy links */
         for(var j=0;j<userStore.routes.length;j++){
           var ur2 = userStore.routes[j];
           if(ur2.name === r.name || (r.date && r.date === ur2.date)){
@@ -506,7 +504,7 @@ function renderAll(){
 renderAll();
 setInterval(renderAll, 300000);
 
-/* ---- AI bot: answers ANYTHING, with live page diagnosis ---- */
+/* ---- AI bot: answers anything ---- */
 function toggleBot(){ document.getElementById("botPanel").classList.toggle("open"); }
 function botSay(t){
   var b = document.getElementById("botMsgs");
@@ -529,20 +527,20 @@ function botAsk(q){
   q = q.toLowerCase();
   botEcho(q);
   setTimeout(function(){
-    if(q.indexOf("cheap") !== -1 || q.indexOf("when") !== -1 && q.indexOf("book") !== -1 || q.indexOf("best time") !== -1){
-      botSay("Book 3-6 weeks before departure for domestic flights, 2-4 months for international. Tuesday/Wednesday departures are usually 10-15% cheaper. Set alerts here and buy when the CHEAP badge appears!");
+    if(q.indexOf("cheap") !== -1 || q.indexOf("best time") !== -1 || q.indexOf("when") !== -1 && q.indexOf("book") !== -1){
+      botSay("Book 3–6 weeks before departure for domestic flights, 2–4 months for international. Tuesday/Wednesday departures are usually 10–15% cheaper. Set your target price here and buy when the CHEAP badge appears!");
     } else if(q.indexOf("pending") !== -1 || q.indexOf("empty") !== -1 || q.indexOf("chart") !== -1 || q.indexOf("not show") !== -1){
-      botSay("A chart needs 2+ price checks in data.json. If your route shows PENDING CHECK, the flight sites blocked the cloud reader that time. Steps: 1) GitHub → Actions → FlightAgent → Run workflow 2) Ctrl+F5 here 3) If still pending, the sites are blocking bots — your 5 'Buy ticket' links still work so you can compare manually, and the chart fills on the next successful check.");
+      botSay("A chart needs 2+ price checks in data.json. If your route shows PENDING CHECK, flight sites blocked the cloud reader that time. Steps: 1) GitHub → Actions → FlightAgent → Run workflow 2) Ctrl+F5 here 3) If still pending, use the 5 'Buy ticket' links to compare manually — the chart fills on the next successful check.");
     } else if(q.indexOf("edit") !== -1 || q.indexOf("change") !== -1 || q.indexOf("delete") !== -1 || q.indexOf("remove") !== -1 || q.indexOf("route") !== -1){
-      botSay("Press ✏️ Change next to any route in 'My Tracked Routes' — it will ask for From city, To city, dates, target price and alert one by one. Then press ⬇ Download config.json and upload it to GitHub so the cloud agent uses the new route.");
+      botSay("Press ✏️ Change next to any route in 'My Tracked Routes' — it asks for From, To, dates, target and alert one by one. Then press ⬇ Download config.json and upload it to GitHub so the cloud agent uses the new route.");
     } else if(q.indexOf("whatsapp") !== -1 || q.indexOf("email") !== -1 || q.indexOf("alert") !== -1){
-      botSay("Put your email or WhatsApp number in the single alert box (e.g. 919876543210). Email alerts are free (needs SMTP_USER/SMTP_PASS GitHub secrets). WhatsApp needs a paid Twilio setup. Alerts fire only when a price is AT or BELOW your target — no spam.");
+      botSay("Put your email or WhatsApp number in the single alert box (e.g. 919876543210). Email alerts are free (needs SMTP_USER/SMTP_PASS GitHub secrets). WhatsApp needs a paid Twilio setup. Alerts fire only when a price hits your target — no spam.");
     } else if(q.indexOf("tip") !== -1 || q.indexOf("recommend") !== -1 || q.indexOf("visit") !== -1 || q.indexOf("hotel") !== -1 || q.indexOf("place") !== -1){
-      botSay("Travel tips: search in incognito mode, compare all 5 sites on your route card, and buy when your tracker shows the green CHEAP badge. For international flights, midweek departures and booking 2-4 months ahead save the most.");
+      botSay("Travel tips: search in incognito mode, compare all 5 sites on your route card, and buy when your tracker shows the green CHEAP badge. For international flights, midweek departures and booking 2–4 months ahead save the most.");
     } else if(q.indexOf("hi") === 0 || q.indexOf("hello") !== -1 || q.indexOf("hey") !== -1){
-      botSay("Hi! Ask me anything — 'when to book', 'why is my chart empty', 'how to change my route', 'whatsapp alerts', or city tips. ✈️");
+      botSay("Hi! Ask me anything — 'when to book', 'why is my chart empty', 'how to change my route', 'whatsapp alerts', or city travel tips. ✈️");
     } else {
-      botSay("I'm the FlightAgent assistant. I can help with: booking timing, why charts or checks are pending, editing routes, alerts (email/WhatsApp), buy links, and city travel tips. Live status: last agent check " + (document.getElementById("ago").textContent) + ". What would you like to know?");
+      botSay("I'm the FlightAgent assistant. I help with: booking timing, why charts or checks are pending, editing routes, alerts (email/WhatsApp), buy links, and city travel tips. Live status: last agent check " + (document.getElementById("ago").textContent) + ". What would you like to know?");
     }
   }, 400);
 }
