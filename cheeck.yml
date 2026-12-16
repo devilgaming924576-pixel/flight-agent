@@ -1,0 +1,36 @@
+name: FlightAgent
+
+on:
+  schedule:
+    - cron: "0 * * * *"   # every hour, automatically
+  workflow_dispatch:       # also lets you click "Run workflow" by hand
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the price checker (keeps old data on failed checks)
+        run: python flight_agent_cloud.py
+
+      - name: Commit updated data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions@github.com"
+          git add data.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "auto: FlightAgent hourly price check"
+            git push
+          fi
