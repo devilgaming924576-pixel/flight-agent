@@ -4,25 +4,25 @@
     {
       "name": "Lucknow to Delhi on 2027-01-02",
       "date": "2027-01-02",
-      "target": 4800,
-      "price": 4600,
-      "low": 4600,
-      "high": 6100,
-      "avg": 5350,
+      "target": 3800,
+      "price": 4200,
+      "low": 3900,
+      "high": 5400,
+      "avg": 4600,
       "status": "watching",
-      "best_source": "Google Flights",
+      "best_source": "Skyscanner",
       "history": [
-        {"t":"2026-12-12 10:00","p":6100,"src":"Google Flights"},
-        {"t":"2026-12-13 10:00","p":5800,"src":"Google Flights"},
-        {"t":"2026-12-14 10:00","p":5500,"src":"Google Flights"},
-        {"t":"2026-12-15 10:00","p":4900,"src":"Skyscanner"},
-        {"t":"2026-12-16 10:00","p":4600,"src":"Google Flights"}
+        {"t":"2026-12-12 10:00","p":5400,"src":"Google Flights"},
+        {"t":"2026-12-13 10:00","p":4800,"src":"Kayak"},
+        {"t":"2026-12-14 10:00","p":4500,"src":"Skyscanner"},
+        {"t":"2026-12-15 10:00","p":3900,"src":"Skyscanner"},
+        {"t":"2026-12-16 10:00","p":4200,"src":"Google Flights"}
       ],
       "sources": [
-        {"label":"Google Flights","price":4600,"status":"ok"},
-        {"label":"Kayak","price":4900,"status":"ok"},
-        {"label":"Skyscanner","price":4750,"status":"ok"},
-        {"label":"MakeMyTrip","price":5050,"status":"ok"}
+        {"label":"Google Flights","price":4200,"status":"ok"},
+        {"label":"Kayak","price":4450,"status":"ok"},
+        {"label":"Skyscanner","price":3900,"status":"ok"},
+        {"label":"MakeMyTrip","price":4600,"status":"ok"}
       ]
     },
     {
@@ -36,10 +36,10 @@
       "status": "watching",
       "best_source": "Google Flights",
       "history": [
-        {"t":"2026-12-12 10:00","p":6200,"src":"Google Flights"},
-        {"t":"2026-12-13 10:00","p":5800,"src":"Google Flights"},
-        {"t":"2026-12-14 10:00","p":6400,"src":"Google Flights"},
-        {"t":"2026-12-15 10:00","p":5200,"src":"Kayak"},
+        {"t":"2026-12-12 10:00","p":6400,"src":"Google Flights"},
+        {"t":"2026-12-13 10:00","p":5900,"src":"Kayak"},
+        {"t":"2026-12-14 10:00","p":5200,"src":"Skyscanner"},
+        {"t":"2026-12-15 10:00","p":5000,"src":"MakeMyTrip"},
         {"t":"2026-12-16 10:00","p":4800,"src":"Google Flights"}
       ],
       "sources": [
@@ -53,23 +53,23 @@
       "name": "Agra to Bengaluru on 2027-01-07",
       "date": "2027-01-07",
       "target": 6000,
-      "price": 6500,
-      "low": 5800,
-      "high": 7200,
-      "avg": 6450,
+      "price": 7200,
+      "low": 6200,
+      "high": 7900,
+      "avg": 6900,
       "status": "watching",
-      "best_source": "Skyscanner",
+      "best_source": "Google Flights",
       "history": [
-        {"t":"2026-12-13 10:00","p":7200,"src":"Google Flights"},
-        {"t":"2026-12-14 10:00","p":6900,"src":"Google Flights"},
-        {"t":"2026-12-15 10:00","p":6500,"src":"Skyscanner"},
-        {"t":"2026-12-16 10:00","p":5800,"src":"Skyscanner"}
+        {"t":"2026-12-13 10:00","p":7900,"src":"Google Flights"},
+        {"t":"2026-12-14 10:00","p":7400,"src":"Skyscanner"},
+        {"t":"2026-12-15 10:00","p":6800,"src":"Kayak"},
+        {"t":"2026-12-16 10:00","p":7200,"src":"Google Flights"}
       ],
       "sources": [
-        {"label":"Google Flights","price":6500,"status":"ok"},
+        {"label":"Google Flights","price":7200,"status":"ok"},
         {"label":"Kayak","price":6800,"status":"ok"},
-        {"label":"Skyscanner","price":5800,"status":"ok"},
-        {"label":"MakeMyTrip","price":6950,"status":"ok"}
+        {"label":"Skyscanner","price":7400,"status":"ok"},
+        {"label":"MakeMyTrip","price":7600,"status":"ok"}
       ]
     }
   ],
