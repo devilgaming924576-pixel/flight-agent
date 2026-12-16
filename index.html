@@ -517,25 +517,22 @@ function renderAll(){
       lastSeen = JSON.stringify(backendData);
     }
     var all = (backendData.routes) || [];
-    if(fSel && tSel){
-      all = all.filter(function(r){
-        var n = String(r.name||"").toLowerCase();
-        return n.indexOf(fSel) !== -1 && n.indexOf(tSel) !== -1;
-      });
-    }
     allBox.innerHTML = "";
+    if(!(fSel && tSel)){
+      /* No pair selected: show a hint, never the full list of routes */
+      allBox.innerHTML = '<div class="card empty-box"><h3>🎯 Pick a city pair above</h3><p>Your chart + 5 buy links appear here the moment you select From + To cities.</p></div>';
+      return;
+    }
+    all = all.filter(function(r){
+      var n = String(r.name||"").toLowerCase();
+      return n.indexOf(fSel) !== -1 && n.indexOf(tSel) !== -1;
+    });
     var title = document.createElement("div");
-    title.innerHTML = (fSel && tSel)
-      ? '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>'
-      : '<h2 style="margin:14px 0 10px;color:var(--muted)">All tracked routes — computed automatically</h2>';
+    title.innerHTML = '<h2 style="margin:14px 0 10px;color:var(--accent)">▶ Chart for: '+esc(document.getElementById("from").value)+' → '+esc(document.getElementById("to").value)+'</h2>';
     allBox.appendChild(title);
     if(!all.length){
-      if(fSel && tSel){
-        /* AUTO: build a preview card (chart + 5 buy links) for the picked pair */
-        allBox.appendChild(routeCard(makePreview(), null, true));
-        return;
-      }
-      allBox.innerHTML += '<div class="card empty-box"><h3>No data yet</h3><p>Pick a city pair above — the chart + 5 buy links appear automatically. Or upload config.json to GitHub and run the FlightAgent workflow.</p></div>';
+      /* AUTO: build a preview card (chart + 5 buy links) for the picked pair */
+      allBox.appendChild(routeCard(makePreview(), null, true));
       return;
     }
     all.forEach(function(r){
