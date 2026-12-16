@@ -2,21 +2,42 @@
   "notify_on_drop_pct": 15,
   "smtp_host": "smtp.gmail.com",
   "smtp_port": 587,
-  "alert_email": "",
-  "whatsapp": "",
   "routes": [
     {
-      "route": "Lucknow to Delhi on 2026-12-20",
-      "date": "2026-12-20",
+      "name": "Lucknow to Delhi on 2027-01-02",
+      "from": "Lucknow",
+      "to": "Delhi",
+      "date": "2027-01-02",
+      "retdate": "",
+      "trip": "oneway",
+      "target": 4800,
+      "alert": "devilgaming924576@gmail.com",
+      "alert_email": "devilgaming924576@gmail.com",
+      "whatsapp": ""
+    },
+    {
+      "name": "Agra to Bhopal on 2027-01-09",
+      "from": "Agra",
+      "to": "Bhopal",
+      "date": "2027-01-09",
+      "retdate": "",
+      "trip": "oneway",
       "target": 4500,
-      "baseline_price": 6000,
-      "sources": [
-        {
-          "name": "google_flights",
-          "url": "https://www.google.com/travel/flights/search?q=Flights+from+Lucknow+to+Delhi+on+2026-12-20",
-          "label": "Google Flights"
-        }
-      ]
+      "alert": "devilgaming924576@gmail.com",
+      "alert_email": "devilgaming924576@gmail.com",
+      "whatsapp": ""
+    },
+    {
+      "name": "Agra to Bengaluru on 2027-01-07",
+      "from": "Agra",
+      "to": "Bengaluru",
+      "date": "2027-01-07",
+      "retdate": "",
+      "trip": "oneway",
+      "target": 6000,
+      "alert": "devilgaming924576@gmail.com",
+      "alert_email": "devilgaming924576@gmail.com",
+      "whatsapp": ""
     }
   ]
 }
