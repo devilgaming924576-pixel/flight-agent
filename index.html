@@ -89,7 +89,7 @@ th{color:var(--muted)}
 <header>
   <div class="logo">✈️</div>
   <h1>FlightAgent</h1>
-  <div class="live"><span class="dot"></span> auto-refresh 5 min · <span id="ago">last check: —</span></div>
+  <div class="live"><span class="dot"></span> auto-refresh 1 min · <span id="ago">last check: —</span></div>
 </header>
 <p class="sub">One-way or round-trip · pick cities · target price · one alert box · buy on 5 sites · 💬 ask the AI helper anything.</p>
 
@@ -555,7 +555,7 @@ function renderAll(){
   });
 }
 renderAll();
-setInterval(renderAll, 300000);
+setInterval(renderAll, 60000);
 
 /* ---- AI bot: answers anything ---- */
 function toggleBot(){ document.getElementById("botPanel").classList.toggle("open"); }
