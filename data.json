@@ -13,14 +13,14 @@
       "best_source": "Skyscanner",
       "history": [
         {"t":"2026-12-12 10:00","p":5400,"src":"Google Flights"},
-        {"t":"2026-12-13 10:00","p":4800,"src":"Kayak"},
+        {"t":"2026-12-13 10:00","p":4800,"src":"EaseMyTrip"},
         {"t":"2026-12-14 10:00","p":4500,"src":"Skyscanner"},
         {"t":"2026-12-15 10:00","p":3900,"src":"Skyscanner"},
         {"t":"2026-12-16 10:00","p":4200,"src":"Google Flights"}
       ],
       "sources": [
         {"label":"Google Flights","price":4200,"status":"ok"},
-        {"label":"Kayak","price":4450,"status":"ok"},
+        {"label":"EaseMyTrip","price":4450,"status":"ok"},
         {"label":"Skyscanner","price":3900,"status":"ok"},
         {"label":"MakeMyTrip","price":4600,"status":"ok"}
       ]
@@ -37,14 +37,14 @@
       "best_source": "Google Flights",
       "history": [
         {"t":"2026-12-12 10:00","p":6400,"src":"Google Flights"},
-        {"t":"2026-12-13 10:00","p":5900,"src":"Kayak"},
+        {"t":"2026-12-13 10:00","p":5900,"src":"EaseMyTrip"},
         {"t":"2026-12-14 10:00","p":5200,"src":"Skyscanner"},
         {"t":"2026-12-15 10:00","p":5000,"src":"MakeMyTrip"},
         {"t":"2026-12-16 10:00","p":4800,"src":"Google Flights"}
       ],
       "sources": [
         {"label":"Google Flights","price":4800,"status":"ok"},
-        {"label":"Kayak","price":5050,"status":"ok"},
+        {"label":"EaseMyTrip","price":5050,"status":"ok"},
         {"label":"Skyscanner","price":5100,"status":"ok"},
         {"label":"MakeMyTrip","price":5120,"status":"ok"}
       ]
@@ -62,12 +62,12 @@
       "history": [
         {"t":"2026-12-13 10:00","p":7900,"src":"Google Flights"},
         {"t":"2026-12-14 10:00","p":7400,"src":"Skyscanner"},
-        {"t":"2026-12-15 10:00","p":6800,"src":"Kayak"},
+        {"t":"2026-12-15 10:00","p":6800,"src":"EaseMyTrip"},
         {"t":"2026-12-16 10:00","p":7200,"src":"Google Flights"}
       ],
       "sources": [
         {"label":"Google Flights","price":7200,"status":"ok"},
-        {"label":"Kayak","price":6800,"status":"ok"},
+        {"label":"EaseMyTrip","price":6800,"status":"ok"},
         {"label":"Skyscanner","price":7400,"status":"ok"},
         {"label":"MakeMyTrip","price":7600,"status":"ok"}
       ]
