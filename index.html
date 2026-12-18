@@ -194,6 +194,16 @@ setupCityDropdown("to", "to-list");
 
 var KEY = "flight_multi_src_v1";
 var userStore = JSON.parse(localStorage.getItem(KEY) || '{"routes":[],"alert":""}');
+/* dedupe: never keep two entries with the same name (fixes duplicated rows) */
+(function dedupeRoutes(){
+  var seen = {};
+  userStore.routes = userStore.routes.filter(function(r){
+    var k = r.name;
+    if(seen[k]) return false;
+    seen[k] = true;
+    return true;
+  });
+})();
 function saveStore(){ localStorage.setItem(KEY, JSON.stringify(userStore)); renderAll(); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function money(v){ return v==null||isNaN(v)?"—":"₹"+Math.round(Number(v)).toLocaleString("en-IN"); }
@@ -220,14 +230,21 @@ function addRoute(){
   if(from.toLowerCase() === to.toLowerCase()){ window.alert("Departure and destination cannot be the same city."); return; }
   var a = splitAlert(alertText);
   userStore.alert = alertText;
-  userStore.routes.push({
+  var newRoute = {
     name: from + " to " + to + " on " + date + (trip === "round" ? " (round trip)" : ""),
     from: from, to: to, date: date, retdate: retdate, trip: trip, target: target,
     alert: alertText, alert_email: a.email, whatsapp: a.whatsapp
-  });
+  };
+  var existing = userStore.routes.findIndex(function(x){ return x.name === newRoute.name; });
+  if(existing !== -1){
+    userStore.routes[existing] = newRoute;   /* update, never duplicate */
+    feedLine("Route updated: " + newRoute.name, "warn");
+  } else {
+    userStore.routes.push(newRoute);
+    feedLine("Route added: " + from + " → " + to + " on " + date + (retdate ? " → " + retdate : "") + " (" + trip + ")", "ok");
+  }
   saveStore();
-  feedLine("Route added: " + from + " → " + to + " on " + date + (retdate ? " → " + retdate : "") + " (" + trip + ")", "ok");
-  window.alert("Added! Download config.json → GitHub → replace config.json → Commit → Actions → Run workflow.");
+  window.alert((existing !== -1 ? "Updated! " : "Added! ") + "Download config.json → GitHub → replace config.json → Commit → Actions → Run workflow.");
 }
 
 function editRoute(idx){
@@ -299,25 +316,39 @@ document.getElementById("from").addEventListener("input", applyFeedFilter);
 document.getElementById("to").addEventListener("input", applyFeedFilter);
 
 /* ---- 5 Buy Ticket Links: pre-filled with route + dates ---- */
+var IATA = {
+"Agartala":"AGA","Agra":"AGR","Ahmedabad":"AMD","Amritsar":"ATQ","Aurangabad":"IXU","Bagdogra":"IXB","Bengaluru":"BLR","Belgaum":"GBP","Bhopal":"BHO","Bhubaneswar":"BBI","Chandigarh":"IXC","Chennai":"MAA","Coimbatore":"CJB","Dehradun":"DED","Delhi":"DEL","Dibrugarh":"DIB","Dimapur":"IXM","Gaya":"GYR","Goa":"GOI","Gorakhpur":"GKP","Guwahati":"GAU","Gwalior":"GWL","Hubli":"HOI","Hyderabad":"HYD","Imphal":"IMP","Indore":"IDR","Jabalpur":"JLR","Jaipur":"JAI","Jaisalmer":"JED","Jammu":"IXJ","Jodhpur":"JDH","Jorhat":"JRI","Kanpur":"KBL","Kochi":"COK","Kolkata":"CCU","Kozhikode":"CCJ","Kullu":"KUU","Leh":"LHE","Lucknow":"LKO","Ludhiana":"RPA","Madurai":"IXM","Mangalore":"VLC","Mumbai":"BOM","Mysuru":"MYQ","Nagpur":"NAG","Nashik":"HRR","Pakyong":"PYK","Patna":"PAT","Pithoragarh":"PNH","Pondicherry":"PEC","Port Blair":"IXZ","Prayagraj":"PXR","Pune":"PNR","Raipur":"RPR","Rajkot":"RAJ","Ranchi":"RTB","Shillong":"SHL","Shimla":"HXS","Siliguri":"SLP","Srinagar":"SXR","Surat":"STQ","Thiruvananthapuram":"TVR","Tiruchirappalli":"TRZ","Tirupati":"TPD","Tuticorin":"TPM","Vadodara":"BDQ","Varanasi":"VNS","Vijayawada":"CVU","Visakhapatnam":"VTZ",
+"Singapore":"SIN","Tokyo":"HND","Osaka":"KIX","Seoul":"ICN","Bangkok":"BKK","Kuala Lumpur":"KUL","Hong Kong":"HKG","Taipei":"TPE","Jakarta":"CGK","Manila":"MNL","Kathmandu":"KTM","Bali":"DPS","Maldives":"MLE","Colombo":"CMB","Dubai":"DXB","Doha":"DOH","Istanbul":"IST","Cairo":"CAI","Abu Dhabi":"AUH","Muscate":"MCT","Kuwait":"KWI","London":"LHR","Paris":"CDG","New York":"JFK","Los Angeles":"LAX","Chicago":"ORD","Toronto":"YYZ","Miami":"MIA","San Francisco":"SFO","Vancouver":"YVR","Boston":"BOS","Seattle":"SEA","Zurich":"ZRH","Geneva":"GVA","Frankfurt":"FRA","Rome":"FCO","Milan":"MXP","Barcelona":"BCN","Amsterdam":"AMS","Brussels":"BRU","Vienna":"VIE","Copenhagen":"CPH","Stockholm":"ARN","Helsinki":"HEL","Oslo":"OSL","Berlin":"BER","Madrid":"MAD","Lisbon":"LIS","Athens":"ATH","Budapest":"BUD","Prague":"PRG","Warsaw":"WAW","Dublin":"DUB","Edinburgh":"EDI","Manchester":"MAN","Sydney":"SYD","Melbourne":"MEL","Auckland":"AKL","Cape Town":"CPT","Marrakech":"RAK","Nairobi":"NBO","Seychelles":"SEZ","Mauritius":"MRU","Fiji":"NAU"
+};
+function codeOf(city){
+  var c = String(city||"").trim().toLowerCase();
+  for(var k in IATA){ if(k.toLowerCase() === c) return IATA[k]; }
+  return null; /* city not in the map -> links fall back to city names */
+}
+function slugify(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g,"-"); }
+function mmddyy(iso){ var p = String(iso||"").split("-"); return p.length === 3 ? p[1] + p[2] + p[0].slice(2) : ""; }
 function buyLinks(r){
   var round = r.trip === "round" && r.retdate;
-  var f = r.from.replace(/ /g,""), t = r.to.replace(/ /g,"");
-  var d1 = dmy(r.date).replace(/\//g,"-");
+  var fc = codeOf(r.from), tc = codeOf(r.to);
+  var f = fc ? fc.toLowerCase() : slugify(r.from);   /* airport code for Kayak/Skyscanner */
+  var t = tc ? tc.toLowerCase() : slugify(r.to);
+  var fs = slugify(r.from), ts = slugify(r.to);       /* city slugs for MakeMyTrip/Goibibo */
+  var dISO = r.date, dMMDDYY = mmddyy(r.date), rMMDDYY = r.retdate ? mmddyy(r.retdate) : "";
   var links = [
     {name:"Google Flights", sub:"price graphs + calendar", color:"#4f8cff",
      url:"https://www.google.com/travel/flights/search?q=" + encodeURIComponent("Flights from " + r.from + " to " + r.to + " on " + r.date + (round ? " and returning " + r.retdate : ""))},
     {name:"Kayak", sub:"alerts + compare", color:"#d44230",
-     url:"https://www.kayak.in/flights/" + f.toLowerCase() + "-" + t.toLowerCase() + "?departure_date=" + dmy(r.date) + (round ? "&return_date=" + dmy(r.retdate) : "") + "&sort=price_asc"},
+     url:"https://www.kayak.in/flights/" + f + "-" + t + "/" + dISO + "/?adults=1&sort=price-asc" + (round ? "&departure_date=" + r.date + "&return_date=" + r.retdate : "")},
     {name:"Skyscanner", sub:"monthly price view", color:"#ffce3a",
-     url:"https://www.skyscanner.net/transport/flights/?adults=1&origin=" + encodeURIComponent(r.from) + "&destination=" + encodeURIComponent(r.to) + "&flight_time=" + r.date + (round ? "&return_time=" + r.retdate + "&direction=roundtrip" : "&direction=oneway")},
+     url:"https://www.skyscanner.net/flights/" + f + "/" + t + "/" + dMMDDYY + "/?adults=1" + (round ? "&return=" + rMMDDYY + "&isreturn=true" : "")},
     {name:"MakeMyTrip", sub:"UPI / EMI / Indian offers", color:"#3ddc84",
      url: round
-       ? "https://www.makemytrip.com/domestic-flights/" + f.toLowerCase() + "_" + t.toLowerCase() + "_" + r.date.replace(/-/g,"") + "_1_adults_" + r.retdate.replace(/-/g,"") + ".html"
-       : "https://www.makemytrip.com/domestic-flights/" + f.toLowerCase() + "_" + t.toLowerCase() + "_" + r.date.replace(/-/g,"") + "_1_adults.html"},
+       ? "https://www.makemytrip.com/domestic-flights/" + fs + "_" + ts + "_" + r.date.replace(/-/g,"") + "_1_adults_" + r.retdate.replace(/-/g,"") + ".html"
+       : "https://www.makemytrip.com/domestic-flights/" + fs + "_" + ts + "_" + r.date.replace(/-/g,"") + "_1_adults.html"},
     {name:"Goibibo", sub:"frequent deals", color:"#9b6cff",
      url: round
-       ? "https://www.goibibo.com/domestic-flights/" + f.toLowerCase() + "-to-" + t.toLowerCase() + "-" + r.date.replace(/-/g,"") + "-" + r.retdate.replace(/-/g,"") + "-roundtrip/"
-       : "https://www.goibibo.com/domestic-flights/" + f.toLowerCase() + "-to-" + t.toLowerCase() + "-" + r.date.replace(/-/g,"") + "-onward/"}
+       ? "https://www.goibibo.com/domestic-flights/" + fs + "-to-" + ts + "-" + r.date.replace(/-/g,"") + "-" + r.retdate.replace(/-/g,"") + "-roundtrip/"
+       : "https://www.goibibo.com/domestic-flights/" + fs + "-to-" + ts + "-" + r.date.replace(/-/g,"") + "-onward/"}
   ];
   return '<div class="buy"><h4>✈️ Buy your ticket — compare on all 5 sites</h4><div class="buy-grid">'
     + links.map(function(l){
@@ -548,6 +579,17 @@ function renderAll(){
           r.from = ur2.from; r.to = ur2.to; r.trip = ur2.trip; r.retdate = ur2.retdate;
           if(!r.sources && ur2.sources) r.sources = ur2.sources;
           break;
+        }
+      }
+      /* FALLBACK: pull from/to straight out of the route name so buy links
+         work on any device, even one that never saved routes in its browser */
+      if(!r.from){
+        var nm = String(r.name||"").match(/^(.*?)\s+to\s+(.*?)\s+on\s+/);
+        if(nm){
+          r.from = nm[1].trim();
+          r.to = nm[2].trim();
+          r.trip = String(r.name).indexOf("round trip") !== -1 ? "round" : "oneway";
+          r.retdate = r.retdate || "";
         }
       }
       allBox.appendChild(routeCard(r, target, true));
