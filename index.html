@@ -330,31 +330,26 @@ function mmddyy(iso){ var p = String(iso||"").split("-"); return p.length === 3 
 function buyLinks(r){
   var round = r.trip === "round" && r.retdate;
   var fc = codeOf(r.from), tc = codeOf(r.to);
-  var f = fc ? fc.toLowerCase() : slugify(r.from);   /* airport code for Kayak/Skyscanner */
-  var t = tc ? tc.toLowerCase() : slugify(r.to);
-  var fs = slugify(r.from), ts = slugify(r.to);       /* city slugs for MakeMyTrip/Goibibo */
-  var dISO = r.date, dMMDDYY = mmddyy(r.date), rMMDDYY = r.retdate ? mmddyy(r.retdate) : "";
+  var FC = fc ? fc : slugify(r.from), TC = tc ? tc : slugify(r.to); /* IATA codes for Skyscanner */
+  var fs = slugify(r.from), ts = slugify(r.to);                    /* city slugs */
+  var dISO = r.date;
   var links = [
-    {name:"Google Flights", sub:"price graphs + calendar", color:"#4f8cff",
+    {name:"Google Flights", sub:"pre-filled — books cheapest", color:"#4f8cff",
      url:"https://www.google.com/travel/flights/search?q=" + encodeURIComponent("Flights from " + r.from + " to " + r.to + " on " + r.date + (round ? " and returning " + r.retdate : ""))},
-    {name:"Kayak", sub:"alerts + compare", color:"#d44230",
-     url:"https://www.kayak.in/flights/" + f + "-" + t + "/" + dISO + "/?adults=1&sort=price-asc" + (round ? "&departure_date=" + r.date + "&return_date=" + r.retdate : "")},
-    {name:"Skyscanner", sub:"monthly price view", color:"#ffce3a",
-     url:"https://www.skyscanner.net/flights/" + f + "/" + t + "/" + dMMDDYY + "/?adults=1" + (round ? "&return=" + rMMDDYY + "&isreturn=true" : "")},
-    {name:"MakeMyTrip", sub:"UPI / EMI / Indian offers", color:"#3ddc84",
-     url: round
-       ? "https://www.makemytrip.com/domestic-flights/" + fs + "_" + ts + "_" + r.date.replace(/-/g,"") + "_1_adults_" + r.retdate.replace(/-/g,"") + ".html"
-       : "https://www.makemytrip.com/domestic-flights/" + fs + "_" + ts + "_" + r.date.replace(/-/g,"") + "_1_adults.html"},
-    {name:"Goibibo", sub:"frequent deals", color:"#9b6cff",
-     url: round
-       ? "https://www.goibibo.com/domestic-flights/" + fs + "-to-" + ts + "-" + r.date.replace(/-/g,"") + "-" + r.retdate.replace(/-/g,"") + "-roundtrip/"
-       : "https://www.goibibo.com/domestic-flights/" + fs + "-to-" + ts + "-" + r.date.replace(/-/g,"") + "-onward/"}
+    {name:"EaseMyTrip", sub:"UPI / EMI / Indian offers — type your route", color:"#d44230",
+     url:"https://www.easemytrip.com/flights/"},
+    {name:"Skyscanner", sub:"pre-filled — prices in ₹", color:"#ffce3a",
+     url:"https://www.skyscanner.co.in/flights/" + FC + "/" + TC + "/" + mmddyy(r.date) + "/?adults=1&currency=INR" + (round ? "&isreturn=true&return=" + mmddyy(r.retdate) : "")},
+    {name:"MakeMyTrip", sub:"UPI / EMI / Indian offers — type your route", color:"#3ddc84",
+     url:"https://www.makemytrip.com/flights/"},
+    {name:"Goibibo", sub:"frequent deals — type your route", color:"#9b6cff",
+     url:"https://www.goibibo.com/flights/"}
   ];
   return '<div class="buy"><h4>✈️ Buy your ticket — compare on all 5 sites</h4><div class="buy-grid">'
     + links.map(function(l){
         return '<a class="buy-link" style="border-left:3px solid ' + l.color + '" href="' + l.url + '" target="_blank" rel="noopener"><span><b>' + l.name + '</b><small>' + l.sub + '</small></span><span class="go">open ↗</span></a>';
       }).join("")
-    + '</div><p class="hint">Links are pre-filled with your route + dates. The stat boxes above show which site is cheapest today.</p></div>';
+    + '</div><p class="hint">Google Flights and Skyscanner open pre-filled with your route + dates. EaseMyTrip, MakeMyTrip and Goibibo open their flight search — type your cities there.</p></div>';
 }
 
 /* ---- Chart: hover = date+price, CLICK = pin ---- */
@@ -475,6 +470,13 @@ function makePreview(){
 
 /* ---- Route card with buy links ---- */
 function routeCard(r, targetOverride, highlight){
+  /* ALWAYS have from/to so the 5 buy links render — derive them from the route
+     name when data.json doesn't carry them ("Lucknow to Delhi on 2027-01-02") */
+  if(!r.from || !r.to){
+    var m = String(r.name||"").match(/^(.*?)\s+to\s+(.*?)\s+on\s+/i);
+    if(m){ r.from = r.from || m[1].trim(); r.to = r.to || m[2].trim(); }
+  }
+  if(!r.trip){ r.trip = String(r.name||"").indexOf("round trip") !== -1 ? "round" : "oneway"; }
   var target = targetOverride != null ? targetOverride : r.target;
   var hist = r.history || [];
   var prices = hist.map(function(x){ return Number(x.p); }).filter(function(v){ return !isNaN(v); });
